@@ -1271,7 +1271,54 @@ function demo() {
 
 /* ================= STATO ================= */
 let S = carica(KEY, demo);
-const save = () => salva(KEY, S);
+/* ===== CLOUD: i dati stanno su Cloudflare D1 (API /api/stato), le foto su /api/foto.
+   Il browser tiene solo una copia per aprire subito. Fuori da Cloudflare (anteprima) resta tutto nel browser. ===== */
+const CLOUD = { on: false, ver: 0, t: 0, busy: false, again: false, foto: new Map() };
+const save = () => { salva(KEY, S); if (CLOUD.on) { clearTimeout(CLOUD.t); CLOUD.t = setTimeout(sync, 700); } };
+// primo avvio online: catalogo vero, spese vere, niente clienti e preventivi d'esempio
+function avvio() {
+  const d = demo();
+  return { ...d, clienti: [], prev: [], fatt: [], scad: [], studi: [], post: [], nuove: [],
+    spese: [{ id: 81, voce: "Dominio cartacadabra.it", categoria: "Sito e online", freq: "mese", fasi: [{ dal: "2026-11-29", importo: 9.99 }, { dal: "2027-11-29", importo: 18 }], note: "9,99 €/mese il primo anno, poi 18 €/mese" },
+      { id: 82, voce: "Proton Mail Plus", categoria: "Sito e online", freq: "mese", fasi: [{ dal: "2026-11-29", importo: 6.09 }], note: "4,99 € + IVA 22% al mese" }] };
+}
+// sposta le foto incorporate (data:image…) sul server e mette al loro posto l'indirizzo
+async function spostaFoto(o) {
+  for (const k in o) {
+    const v = o[k];
+    if (typeof v === "string" && v.startsWith("data:image/") && v.length > 3000) {
+      let url = CLOUD.foto.get(v);
+      if (!url) { const blob = await (await fetch(v)).blob(); const r = await fetch("/api/foto", { method: "POST", headers: { "Content-Type": blob.type || "image/jpeg" }, body: blob }); const j = await r.json(); if (!r.ok) throw new Error(j.errore || "Foto non caricata"); url = j.url; CLOUD.foto.set(v, url); }
+      o[k] = url;
+    } else if (v && typeof v === "object") await spostaFoto(v);
+  }
+}
+async function sync() {
+  if (CLOUD.busy) { CLOUD.again = true; return; }
+  CLOUD.busy = true;
+  try {
+    await spostaFoto(S);
+    const r = await fetch("/api/stato", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ dati: S, versione: CLOUD.ver }) });
+    const j = await r.json().catch(() => ({}));
+    if (r.status === 409) { S = j.dati; CLOUD.ver = j.versione; salva(KEY, S); render(); toast("Qualcuno ha appena modificato i dati da un altro dispositivo: ho caricato la versione aggiornata, rifai l'ultima modifica"); }
+    else if (!r.ok) throw new Error(j.errore || "errore " + r.status);
+    else { CLOUD.ver = j.versione; salva(KEY, S); }
+  } catch (e) { toast("Non salvato online (" + (e.message || e) + "): riprovo tra poco"); clearTimeout(CLOUD.t); CLOUD.t = setTimeout(sync, 8000); }
+  CLOUD.busy = false;
+  if (CLOUD.again) { CLOUD.again = false; sync(); }
+}
+async function avviaCloud() {
+  try {
+    const r = await fetch("/api/stato", { cache: "no-store" });
+    if (!r.ok || !(r.headers.get("content-type") || "").includes("json")) return;
+    const j = await r.json(); CLOUD.on = true; $("#demoNote").hidden = true;
+    if (j.dati) { S = j.dati; CLOUD.ver = j.versione; salva(KEY, S); }
+    else { S = avvio(); CLOUD.ver = 0; save(); }
+    UI.studio = null; render();
+  } catch (e) { /* anteprima o offline: si resta sul browser */ }
+}
+// quando torni sulla scheda dopo un po', ricarica i dati aggiornati da altri dispositivi
+document.addEventListener("visibilitychange", async () => { if (document.hidden || !CLOUD.on || CLOUD.busy) return; try { const j = await (await fetch("/api/stato", { cache: "no-store" })).json(); if (j.versione > CLOUD.ver && j.dati) { S = j.dati; CLOUD.ver = j.versione; salva(KEY, S); render(); } } catch (e) {} });
 const UI = { q: "", fp: "aperti", fc: "tutte", conti: "fatture", sim: 0 };
 const cli = id => S.clienti.find(c => c.id === +id) || { nome: "—" };
 const prevById = id => S.prev.find(p => p.id === +id);
@@ -1915,11 +1962,11 @@ async function azioniPres(d) {
     case "presInvia": {
       const c = cli(UI.presPdf.cliente), btn = $("[data-act=presInvia]"); btn.disabled = true; btn.textContent = "Invio…";
       try {
-        const r = await fetch("/.netlify/functions/invia-email", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ to: c.email, subject: $("#prO").value, text: $("#prT").value, filename: UI.presPdf.nome, pdf: b64(UI.presPdf.pdf) }) });
+        const r = await fetch("/api/invia-email", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ to: c.email, subject: $("#prO").value, text: $("#prT").value, filename: UI.presPdf.nome, pdf: b64(UI.presPdf.pdf) }) });
         const j = await r.json().catch(() => ({}));
         if (!r.ok) throw new Error(j.errore || "Invio non riuscito");
         registraPres(true); $("#dlg").close(); toast(`Presentazione mandata a ${c.email}`);
-      } catch (e) { btn.disabled = false; btn.textContent = "Invia per email"; toast(String(e.message || e).includes("Failed") ? "Invio possibile solo dal sito pubblicato su Netlify" : e.message); }
+      } catch (e) { btn.disabled = false; btn.textContent = "Invia per email"; toast(String(e.message || e).includes("Failed") || String(e.message || e).includes("JSON") ? "Invio possibile solo dal gestionale online" : e.message); }
       return true; }
     case "presRiscarica": { const c = cli(d.id), pr = (c.presentazioni || []).find(x => x.id === +d.pid); toast("Rigenero il PDF…"); try { scarica(await pdfPresentazione(c, pr.opere, pr.data), `Cartacadabra per ${c.nome} ${pr.data}.pdf`, "application/pdf"); } catch (e) { toast("PDF non riuscito"); } return true; }
   }
@@ -2051,7 +2098,8 @@ document.addEventListener("change", async e => {
   if (t.id === "imp" && t.files[0]) { try { const s = JSON.parse(await t.files[0].text()); if (!Array.isArray(s.prev)) throw 0; S = s; save(); render(); toast("Copia caricata"); } catch (err) { toast("File non valido"); } }
 });
 render();
-window.__app = { get S() { return S; }, UI };
+avviaCloud();
+window.__app = { get S() { return S; }, UI, CLOUD };
 }
 </script>
 </body>

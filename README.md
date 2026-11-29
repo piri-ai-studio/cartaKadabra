@@ -1,6 +1,9 @@
 # Cartacadabra · gestionale
 
-Gestionale del laboratorio (sito statico, un file `index.html` + foto in `img/`).
+Gestionale del laboratorio, pubblicato su **Cloudflare Pages** dal branch `gestionale`.
 
-- `studio3d/` — render 3D dello spazio con le opere
-- Pubblicato su Netlify: ogni push su questo branch aggiorna il sito.
+- `sito/` — pagine statiche (gestionale `index.html`, foto in `img/`, `studio3d/`)
+- `functions/api/` — API: `stato` (tutti i dati, database D1 `cartacadabra`), `foto` (foto caricate), `invia-email` (Proton SMTP)
+- `wrangler.toml` — collegamento al database D1 (binding `DB`)
+
+Segreti da impostare su Cloudflare (Settings → Variables and Secrets): `SMTP_USER`, `SMTP_PASS`.

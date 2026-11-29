@@ -3,9 +3,6 @@
   "private": true,
   "type": "module",
   "dependencies": {
-    "nodemailer": "^6.9.16"
-  },
-  "devDependencies": {
-    "@netlify/functions": "^2.8.2"
+    "worker-mailer": "^1.1.4"
   }
 }

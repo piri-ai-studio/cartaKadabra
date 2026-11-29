@@ -1,0 +1,10 @@
+# Cloudflare Pages: sito statico in sito/, API in functions/, database D1 "cartacadabra"
+name = "cartacadabra-gestionale"
+pages_build_output_dir = "sito"
+compatibility_date = "2026-11-01"
+compatibility_flags = ["nodejs_compat"]
+
+[[d1_databases]]
+binding = "DB"
+database_name = "cartacadabra"
+database_id = "067ba34c-8014-43e2-8a94-b1caa06fba7e"
