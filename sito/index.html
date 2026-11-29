@@ -389,7 +389,7 @@ body.vetrina main{padding-bottom:30px}
 <header class="top">
   <div class="brand" id="brand"></div>
   <span class="sp"></span>
-  <nav class="mode" aria-label="Sezione"><a href="#oggi" id="mG">Gestionale</a><a href="#vetrina" id="mV">Vetrina</a></nav>
+  <nav class="mode" aria-label="Sezione"><a href="#clienti" id="mG">Gestionale</a><a href="#vetrina" id="mV">Vetrina</a></nav>
   <a class="ico" href="#dati" aria-label="Dati e Foglio Google"><svg viewBox="0 0 24 24"><ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v6c0 1.7 3.1 3 7 3s7-1.3 7-3V6M5 12v6c0 1.7 3.1 3 7 3s7-1.3 7-3v-6"/></svg></a>
 </header>
 <div class="demo-bar" id="demoNote">Bozza · tutto simulato: niente parte davvero
@@ -1291,11 +1291,11 @@ const IC = {
   social: '<circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="M8.2 10.8l7.6-4.4M8.2 13.2l7.6 4.4"/>',
   conti: '<rect x="3" y="5" width="18" height="15" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>'
 };
-const VIEWS = [["oggi", "Oggi"], ["clienti", "Clienti"], ["preventivi", "Preventivi"], ["studio", "Studio 3D"], ["catalogo", "Catalogo"], ["social", "Social"], ["conti", "Conti"]];
+const VIEWS = [["clienti", "Clienti"], ["preventivi", "Preventivi"], ["studio", "Studio 3D"], ["catalogo", "Catalogo"], ["social", "Social"], ["conti", "Conti"]];
 const ALL = [...VIEWS.map(v => v[0]), "vetrina", "dati"];
-const route = () => { let [v, id] = location.hash.slice(1).split("/"); if (v === "render") v = "studio"; return { v: ALL.includes(v) ? v : "oggi", id }; };
+const route = () => { let [v, id] = location.hash.slice(1).split("/"); if (v === "render") v = "studio"; return { v: ALL.includes(v) ? v : "clienti", id }; };
 function nav() {
-  const v = route().v, n = { oggi: S.prev.filter(p => p.stato === "richiesta").length, social: S.post.filter(p => p.stato === "bozza").length, catalogo: S.nuove.length };
+  const v = route().v, n = { preventivi: S.prev.filter(p => p.stato === "richiesta").length, social: S.post.filter(p => p.stato === "bozza").length, catalogo: S.nuove.length };
   $("#nav").innerHTML = VIEWS.map(([k, l]) => `<a href="#${k}" ${k === v ? 'aria-current="page"' : ""}>${svg(IC[k])}<span>${l}</span>${n[k] ? `<span class="n">${n[k]}</span>` : ""}</a>`).join("");
   $("#mG").toggleAttribute("aria-current", v !== "vetrina"); $("#mV").toggleAttribute("aria-current", v === "vetrina");
   document.body.classList.toggle("vetrina", v === "vetrina");
@@ -1961,7 +1961,7 @@ document.addEventListener("change", async e => { if (e.target.id !== "spF" || !e
 /* ================= RENDER E AZIONI ================= */
 function render() {
   chiudi3d(); const { v, id } = route();
-  $("#view").innerHTML = { oggi: vOggi, clienti: () => vClienti(id), preventivi: () => vPreventivi(id), studio: () => vStudio(id), catalogo: vCatalogo, social: vSocial, conti: vConti, vetrina: vVetrina, dati: vDati }[v]();
+  $("#view").innerHTML = { clienti: () => vClienti(id), preventivi: () => vPreventivi(id), studio: () => vStudio(id), catalogo: vCatalogo, social: vSocial, conti: vConti, vetrina: vVetrina, dati: vDati }[v]();
   nav(); UI.st3d = null;
   if (v === "studio" && $("#s3d")) { const st = UI.studio; montaStudio($("#s3d"), st).then(x => UI.st3d = x); }
   if (v === "conti" && UI.conti === "scadenze") calendario($("#cal"), eventiCal(), { legenda: [["p", "Da pagare"], ["w", "Fisco"], ["e", "Consegne e post"], ["v", "Incassi"], ["c", "Fatto"]], onApri: () => {} });
@@ -2034,7 +2034,7 @@ document.addEventListener("click", async e => {
     case "nuovaScad": dlg("Nuova scadenza", `<div class="form"><label>Cosa<input id="sC"></label><div class="two"><label>Data<input id="sD" type="date" value="${addDays(TODAY, 7)}"></label><label>Importo €<input id="sI" type="number" min="0"></label></div><label>Tipo<select id="sT">${Object.entries(TIPI_SCAD).map(([k, l]) => `<option value="${k}">${l}</option>`).join("")}</select></label></div>`, `<button class="btn ghost" value="x">Annulla</button><button class="btn" type="button" data-act="creaScad">Salva</button>`); return;
     case "creaScad": { const c = $("#sC").value.trim(); if (!c) return toast("Scrivi che scadenza è"); S.scad.push({ id: S.next++, data: $("#sD").value || TODAY, cosa: c, tipo: $("#sT").value, imp: +$("#sI").value || 0, fatto: false }); save(); $("#dlg").close(); render(); toast("Scadenza salvata"); return; }
     case "vaiRichiesta": e.preventDefault(); $("#richiesta").scrollIntoView({ behavior: reduceMotion() ? "auto" : "smooth" }); $("#vN").focus({ preventScroll: true }); return;
-    case "inviaRichiesta": { const n = $("#vN").value.trim(), c = $("#vC").value.trim(); if (!n || !c) return toast("Servono almeno nome e cosa ti serve"); nuovaRichiesta(n, $("#vT").value.trim(), $("#vE").value.trim(), c); render(); scrollTo(0, 0); beep(); toast("Grazie! Ti rispondiamo presto (invio simulato)", "Vedi nel gestionale", () => location.hash = "oggi"); return; }
+    case "inviaRichiesta": { const n = $("#vN").value.trim(), c = $("#vC").value.trim(); if (!n || !c) return toast("Servono almeno nome e cosa ti serve"); nuovaRichiesta(n, $("#vT").value.trim(), $("#vE").value.trim(), c); render(); scrollTo(0, 0); beep(); toast("Grazie! Ti rispondiamo presto (invio simulato)", "Vedi nel gestionale", () => location.hash = "preventivi"); return; }
     case "sync": toast("Sincronizzato con il Foglio Google (simulato)"); return;
     case "export": { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(S, null, 1)], { type: "application/json" })); a.download = `${KEY}-${TODAY}.json`; a.click(); return; }
   }
