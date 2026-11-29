@@ -5,6 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <title>Cartacadabra · Gestionale</title>
+<link rel="manifest" href="/manifest.webmanifest" crossorigin="use-credentials">
+<meta name="theme-color" content="#141414">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Cartacadabra">
+<link rel="apple-touch-icon" href="/icone/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="/icone/favicon-32.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400;62..125,600;62..125,800&family=Inter:wght@400;500;600&display=swap">
 <style>
 /* VOICE   un laboratorio d'artista che parla chiaro: poche parole, maiuscole forti
@@ -2099,6 +2107,13 @@ document.addEventListener("change", async e => {
 });
 render();
 avviaCloud();
+// app installabile: service worker solo sul sito vero (non nelle anteprime)
+if ("serviceWorker" in navigator && location.protocol === "https:" && !/claude|claudeusercontent/.test(location.hostname)) navigator.serviceWorker.register("/sw.js").catch(() => {});
+// a schermo intero: se aperta dall'icona, nasconde la barra in alto quando si scorre e chiede il fullscreen al primo tocco (Android)
+if (matchMedia("(display-mode: fullscreen), (display-mode: standalone)").matches || navigator.standalone) {
+  document.documentElement.classList.add("app");
+  addEventListener("pointerdown", () => { if (!document.fullscreenElement && document.documentElement.requestFullscreen && matchMedia("(display-mode: standalone)").matches) document.documentElement.requestFullscreen({ navigationUI: "hide" }).catch(() => {}); }, { once: true });
+}
 window.__app = { get S() { return S; }, UI, CLOUD };
 }
 </script>
