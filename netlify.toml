@@ -1,5 +1,5 @@
 [build]
-  publish = "."
+  publish = "sito"
 
 [functions]
   directory = "netlify/functions"

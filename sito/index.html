@@ -1636,6 +1636,7 @@ function vStudio(id) {
   const num = (k, v, l) => `<label>${l}<input type="number" min="0.5" step="0.1" inputmode="decimal" data-sf="${k}" value="${v ?? ""}" placeholder="m"></label>`;
   return `<div class="page">${testa(c ? "Per " + esc(c.nome) : "Spazio + opere", "Studio 3D", "Carica le foto del luogo, scrivi le misure, scegli le opere del catalogo e spostale nello spazio. Poi associa il render a un cliente.")}
   <div class="steps"><span class="${spazioOk ? "ok" : "on"}">1. Spazio</span><span class="${opere.length && !mancano.length ? "ok" : spazioOk ? "on" : ""}">2. Opere</span><span class="${pronto ? "on" : ""}">3. Render</span><span>4. Salva</span></div>
+  ${!st.id && S.studi.some(x => !x.opere.length) ? `<h3>Progetti da renderizzare</h3><p class="sub" style="margin-top:0">Spazi fotografati e misurati dalla scheda cliente: tocca per scegliere le opere e fare il render.</p><div class="list">${S.studi.filter(x => !x.opere.length).map(rigaStudio).join("")}</div>` : ""}
   <h3>1 · Lo spazio</h3>
   <div class="form"><label>Nome dello spazio<input data-sf="nome" value="${esc(st.nome)}" placeholder="Es. Palco del Teatro Alfieri"></label>
   <div class="two">${num("L", st.L, "Larghezza (m)")}${num("P", st.P, "Profondità (m)")}${num("H", st.H, "Altezza (m)")}</div></div>
@@ -1658,7 +1659,7 @@ function vStudio(id) {
   <div class="toolbar"><button class="btn" type="button" data-act="stSalva" ${pronto ? "" : "disabled"}>Salva il render</button>${pronto ? `<button class="btn ghost" type="button" data-act="stPresenta">Mostra al cliente</button>` : ""}<button class="btn ghost" type="button" data-act="nuovoCliente" data-ritorno="studio">+ Nuovo cliente</button><button class="link" type="button" data-act="stNuovo">Ricomincia</button></div>
   ${S.studi.length ? `<h3>Render salvati</h3><div class="list">${S.studi.map(rigaStudio).join("")}</div>` : ""}</div>`;
 }
-const rigaStudio = s => `<a class="row" href="#studio/${s.id}" style="text-decoration:none">${s.img ? `<img src="${esc(s.img)}" alt="" style="width:64px;height:48px;object-fit:cover">` : `<span class="av">3D</span>`}<span class="grow"><span class="who">${esc(s.nome || "Spazio senza nome")}</span><span class="what" style="display:block">${s.cliente ? esc(cli(s.cliente).nome) + " · " : ""}${s.opere.length} ${s.opere.length === 1 ? "opera" : "opere"} · ${fmtD(s.data)}</span></span></a>`;
+const rigaStudio = s => `<a class="row" href="#studio/${s.id}" style="text-decoration:none">${s.img || s.foto?.[0]?.src ? `<img src="${esc(s.img || s.foto[0].src)}" alt="" style="width:64px;height:48px;object-fit:cover">` : `<span class="av">3D</span>`}<span class="grow"><span class="who">${esc(s.nome || "Spazio senza nome")}</span><span class="what" style="display:block">${s.cliente ? esc(cli(s.cliente).nome) + " · " : ""}${s.L ? `${String(s.L).replace(".", ",")} × ${String(s.P).replace(".", ",")} × h ${String(s.H).replace(".", ",")} m · ` : ""}${s.foto?.length || 0} foto · ${s.opere.length} ${s.opere.length === 1 ? "opera" : "opere"} · ${fmtD(s.data)}</span></span>${s.opere.length ? "" : '<span class="bdg nuovo">Da renderizzare</span>'}</a>`;
 // giostra (o altro modello del componente) spostata nella stanza: trasla e ruota tutti i punti
 function conOffset(g, x0, y0, rot, id) {
   const c = Math.cos(rot), s = Math.sin(rot), t2 = ([x, y]) => [x0 + x * c - y * s, y0 + x * s + y * c], t3 = ([x, y, z]) => [...t2([x, y]), z];
@@ -1739,11 +1740,11 @@ function vCliente(id) {
   const prev = S.prev.filter(p => p.cliente === c.id), studi = S.studi.filter(s => s.cliente === c.id), fatt = S.fatt.filter(f => f.cliente === c.id);
   return `<div class="page"><a class="link" href="#clienti">← Clienti</a>${testa(STATI_C[c.stato || "contatto"], esc(c.nome))}
   <dl class="kv"><dt>Referente</dt><dd>${esc(c.ref || "—")}</dd><dt>Telefono</dt><dd>${c.tel ? `<a href="${telHref(c.tel)}">${esc(c.tel)}</a>` : "—"}</dd><dt>Email</dt><dd>${esc(c.email || "—")}</dd><dt>Indirizzo</dt><dd>${esc([c.indirizzo, c.citta].filter(Boolean).join(", ") || "—")}</dd><dt>P.IVA / CF</dt><dd>${esc(c.piva || "—")}</dd>${c.note ? `<dt>Note</dt><dd>${esc(c.note)}</dd>` : ""}</dl>
-  <div class="toolbar"><button class="btn" type="button" data-act="presCliente" data-id="${c.id}">Manda presentazione</button><button class="btn ghost" type="button" data-act="studioCliente" data-id="${c.id}">Genera render 3D</button><button class="btn ghost" type="button" data-act="prevCliente" data-id="${c.id}">Nuovo preventivo</button><button class="btn ghost" type="button" data-act="modCliente" data-id="${c.id}">Modifica dati</button></div>
+  <div class="toolbar"><button class="btn" type="button" data-act="presCliente" data-id="${c.id}">Manda presentazione</button><button class="btn ghost" type="button" data-act="spazioCliente" data-id="${c.id}">Foto e misure dello spazio</button><button class="btn ghost" type="button" data-act="studioCliente" data-id="${c.id}">Genera render 3D</button><button class="btn ghost" type="button" data-act="prevCliente" data-id="${c.id}">Nuovo preventivo</button><button class="btn ghost" type="button" data-act="modCliente" data-id="${c.id}">Modifica dati</button></div>
   <h3>Percorso</h3><div class="chips">${ORDINE_C.map(s => `<span class="chip" aria-pressed="${ORDINE_C.indexOf(s) <= ORDINE_C.indexOf(c.stato || "contatto")}">${STATI_C[s]}</span>`).join("")}</div>
   <h3>Presentazioni mandate</h3><div class="list">${(c.presentazioni || []).slice().reverse().map(pr => `<div class="row" style="flex-wrap:wrap"><span class="grow"><span class="who">${fmtD(pr.data)} · ${pr.opere.length} ${pr.opere.length === 1 ? "opera" : "opere"}</span><span class="what" style="display:block;white-space:normal">${esc(pr.opere.map(id => operaById(id)?.titolo || "opera tolta").join(", "))}</span></span><span class="bdg ${pr.inviata ? "ok" : "warn"}">${pr.inviata ? "Inviata a " + esc(pr.a) : "Non inviata"}</span><button class="btn ghost sm" type="button" data-act="presRiscarica" data-id="${c.id}" data-pid="${pr.id}">PDF</button></div>`).join("") || '<p class="empty" style="padding:14px">Nessuna presentazione: premi «Manda presentazione».</p>'}</div>
   <h3>Preventivi</h3><div class="list">${prev.map(rigaPrev).join("") || '<p class="empty" style="padding:14px">Nessun preventivo.</p>'}</div>
-  <h3>Render 3D</h3><div class="list">${studi.map(rigaStudio).join("") || '<p class="empty" style="padding:14px">Nessun render: premi «Genera render 3D».</p>'}</div>
+  <h3>Spazi e render 3D</h3><div class="list">${studi.map(rigaStudio).join("") || '<p class="empty" style="padding:14px">Nessuno spazio: premi «Foto e misure dello spazio».</p>'}</div>
   ${fatt.length ? `<h3>Fatture</h3><div class="list">${fatt.map(f => `<div class="row"><span class="grow"><span class="who">${esc(f.num)}</span><span class="what" style="display:block">${eur2(totFatt(f))} · scade ${fmtD(f.scad)}</span></span><span class="bdg ${f.pagata ? "ok" : ""}">${f.pagata ? "Pagata" : "Da incassare"}</span></div>`).join("")}</div>` : ""}</div>`;
 }
 function formCliente(c = {}) {
@@ -1932,6 +1933,31 @@ function registraPres(inviata) {
   save(); if (inviata) location.hash = "clienti/" + c.id; else render();
 }
 
+/* ---------- FOTO E MISURE DELLO SPAZIO dalla scheda cliente: diventa un progetto «da renderizzare» nello Studio 3D ---------- */
+UI.spFoto = [];
+function azioniSpazio(d) {
+  switch (d.act) {
+    case "spazioCliente": { UI.spFoto = []; UI.spCli = +d.id; const c = cli(d.id);
+      dlg("Foto e misure dello spazio", `<div class="form"><label>Nome dello spazio<input id="spN" value="${esc("Spazio di " + c.nome)}"></label>
+        <div class="two"><label>Larghezza (m)<input id="spL" type="number" step="0.01" min="0.1" inputmode="decimal"></label><label>Profondità (m)<input id="spP" type="number" step="0.01" min="0.1" inputmode="decimal"></label><label>Altezza (m)<input id="spH" type="number" step="0.01" min="0.1" inputmode="decimal"></label></div>
+        <label>Note (dove va l'opera, spazio libero…)<textarea id="spNo" rows="2" placeholder="Es. mobile largo 1,50 m, sopra 2 m liberi"></textarea></label>
+        <label class="btn ghost" style="text-transform:none;letter-spacing:0">Scatta o scegli le foto<input type="file" accept="image/*" capture="environment" multiple id="spF" hidden></label><div class="sfoto" id="spAnt"><p class="empty">Nessuna foto ancora.</p></div></div>`,
+        `<button class="btn ghost" value="x">Annulla</button><button class="btn" type="button" data-act="spSalva">Salva lo spazio</button>`); return true; }
+    case "spSalva": { const n = x => parseFloat(String($("#" + x).value).replace(",", ".")) || null, L = n("spL"), P = n("spP"), H = n("spH");
+      if (!UI.spFoto.length && !(L && P && H)) return toast("Aggiungi almeno le foto o le misure"), true;
+      const pareti = ["fondo", "sinistra", "destra", "pavimento", "fronte"];
+      const rec = { id: S.next++, nome: $("#spN").value.trim() || "Spazio", cliente: UI.spCli, prev: null, L, P, H, note: $("#spNo").value.trim(), foto: UI.spFoto.map((src, i) => ({ src, parete: pareti[i] || "fondo" })), opere: [], data: TODAY, img: null };
+      S.studi.unshift(rec);
+      save(); let salvato = false; try { salvato = localStorage.getItem(KEY)?.length === JSON.stringify(S).length; } catch (e) {}
+      if (!salvato) { S.studi.shift(); save(); return toast("Memoria del browser piena: togli qualche foto e riprova"), true; }
+      UI.spFoto = []; $("#dlg").close(); render(); toast("Spazio salvato: lo trovi nello Studio 3D tra i progetti da renderizzare", "Apri", () => location.hash = "studio/" + rec.id); return true; }
+    case "spTogli": UI.spFoto.splice(+d.i, 1); antSpazio(); return true;
+  }
+  return false;
+}
+function antSpazio() { const el = $("#spAnt"); if (el) el.innerHTML = UI.spFoto.map((u, i) => `<figure><img src="${u}" alt="Foto ${i + 1}"><button class="x" type="button" data-act="spTogli" data-i="${i}" aria-label="Togli foto">×</button></figure>`).join("") || '<p class="empty">Nessuna foto ancora.</p>'; }
+document.addEventListener("change", async e => { if (e.target.id !== "spF" || !e.target.files.length) return; for (const f of e.target.files) UI.spFoto.push((await shrink(f, 1200, .75)).url); e.target.value = ""; antSpazio(); });
+
 /* ================= RENDER E AZIONI ================= */
 function render() {
   chiudi3d(); const { v, id } = route();
@@ -1959,7 +1985,7 @@ document.addEventListener("click", async e => {
   const t = e.target.closest("button,[data-act],[data-opera],[data-post],[data-vopera],[data-gal],a[data-go]"); if (!t) return; const d = t.dataset;
   if (d.go) { if (d.fp) UI.fp = d.fp; if (d.conti) UI.conti = d.conti; location.hash = d.go; return; }
   if (d.psel) { const id = +d.psel, s = UI.pres.sel; s.includes(id) ? s.splice(s.indexOf(id), 1) : s.push(id); render(); return; }
-  if (d.act && (await azioniStudio(d, t) || azioniSpese(d) || await azioniPres(d))) return;
+  if (d.act && (await azioniStudio(d, t) || azioniSpese(d) || azioniSpazio(d) || await azioniPres(d))) return;
   if (d.fcl) { UI.fcl = d.fcl; render(); return; }
   if (d.sv) { UI.st3d?.vista(d.sv); return; }
   if (d.fp && !d.act) { UI.fp = d.fp; render(); return; }
