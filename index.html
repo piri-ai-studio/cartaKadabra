@@ -494,7 +494,8 @@ const LIBS = {
   xlsx: "https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js",
   pdfjs: "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js",
   pdfw: "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js",
-  pdflib: "https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"
+  pdflib: "https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js",
+  jspdf: "https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"
 };
 const libP = {};
 function lib(k) { return libP[k] || (libP[k] = new Promise((res, rej) => { const s = document.createElement("script"); s.src = LIBS[k]; s.onload = res; s.onerror = () => { delete libP[k]; rej(new Error("Libreria non caricata: " + k)); }; document.head.appendChild(s); })); }
@@ -1384,7 +1385,8 @@ function vCatalogo() {
   ${pannelloNuove()}
   <div class="toolbar"><input class="in" id="q" type="search" placeholder="Cerca un'opera" value="${esc(UI.q)}"></div>
   <div class="chips">${FC.map(([k, l]) => `<button class="chip" type="button" data-fc="${k}" aria-pressed="${UI.fc === k}">${l}</button>`).join("")}</div>
-  <div class="opere">${list.map(o => `<button class="op" type="button" data-opera="${o.id}"><img src="${srcFoto(o.foto)}" alt="" loading="lazy"><span><b>${esc(o.titolo)}</b><small>${esc(o.anno)} · ${esc(o.tecnica)}</small>${o.cat ? "" : '<span class="bdg nuovo" style="justify-self:start">Da catalogare</span>'}</span></button>`).join("") || '<p class="empty">Nessuna opera.</p>'}</div>
+  ${UI.pres ? `<div class="alert" style="background:var(--accent-soft);color:var(--ink);flex-wrap:wrap;align-items:center;position:sticky;top:70px;z-index:5"><span class="grow"><b>Presentazione per ${esc(cli(UI.pres.cliente).nome)}</b> · tocca le opere da mandare · ${UI.pres.sel.length} ${UI.pres.sel.length === 1 ? "scelta" : "scelte"}</span><button class="btn sm" type="button" data-act="presGenera" ${UI.pres.sel.length ? "" : "disabled"}>Genera PDF</button><button class="btn ghost sm" type="button" data-act="presAnnulla">Annulla</button></div>` : ""}
+  <div class="opere">${list.map(o => UI.pres ? `<button class="op" type="button" data-psel="${o.id}" aria-pressed="${UI.pres.sel.includes(o.id)}" style="${UI.pres.sel.includes(o.id) ? "outline:3px solid var(--accent);outline-offset:-3px" : ""}"><img src="${srcFoto(o.foto)}" alt="" loading="lazy"><span><b>${UI.pres.sel.includes(o.id) ? "✓ " : ""}${esc(o.titolo)}</b><small>${esc(o.anno)} · ${esc(o.misure || o.tecnica)}</small></span></button>` : `<button class="op" type="button" data-opera="${o.id}"><img src="${srcFoto(o.foto)}" alt="" loading="lazy"><span><b>${esc(o.titolo)}</b><small>${esc(o.anno)} · ${esc(o.tecnica)}</small>${o.cat ? "" : '<span class="bdg nuovo" style="justify-self:start">Da catalogare</span>'}</span></button>`).join("") || '<p class="empty">Nessuna opera.</p>'}</div>
   <h3>Esporta</h3><div class="toolbar" style="margin-top:6px"><button class="btn" type="button" data-act="pdfCatalogo">Scarica il catalogo in PDF</button><button class="btn ghost" type="button" data-act="stampa">Catalogo impaginato</button></div>
   <p class="sample">Il PDF contiene le schede (testo); «Catalogo impaginato» è il catalogo d'arte 33 × 24 cm con le foto (stile catalogo da museo), pronto da stampare o salvare in PDF.</p></div>`;
 }
@@ -1737,8 +1739,9 @@ function vCliente(id) {
   const prev = S.prev.filter(p => p.cliente === c.id), studi = S.studi.filter(s => s.cliente === c.id), fatt = S.fatt.filter(f => f.cliente === c.id);
   return `<div class="page"><a class="link" href="#clienti">← Clienti</a>${testa(STATI_C[c.stato || "contatto"], esc(c.nome))}
   <dl class="kv"><dt>Referente</dt><dd>${esc(c.ref || "—")}</dd><dt>Telefono</dt><dd>${c.tel ? `<a href="${telHref(c.tel)}">${esc(c.tel)}</a>` : "—"}</dd><dt>Email</dt><dd>${esc(c.email || "—")}</dd><dt>Indirizzo</dt><dd>${esc([c.indirizzo, c.citta].filter(Boolean).join(", ") || "—")}</dd><dt>P.IVA / CF</dt><dd>${esc(c.piva || "—")}</dd>${c.note ? `<dt>Note</dt><dd>${esc(c.note)}</dd>` : ""}</dl>
-  <div class="toolbar"><button class="btn" type="button" data-act="studioCliente" data-id="${c.id}">Genera render 3D</button><button class="btn ghost" type="button" data-act="prevCliente" data-id="${c.id}">Nuovo preventivo</button><button class="btn ghost" type="button" data-act="modCliente" data-id="${c.id}">Modifica dati</button></div>
+  <div class="toolbar"><button class="btn" type="button" data-act="presCliente" data-id="${c.id}">Manda presentazione</button><button class="btn ghost" type="button" data-act="studioCliente" data-id="${c.id}">Genera render 3D</button><button class="btn ghost" type="button" data-act="prevCliente" data-id="${c.id}">Nuovo preventivo</button><button class="btn ghost" type="button" data-act="modCliente" data-id="${c.id}">Modifica dati</button></div>
   <h3>Percorso</h3><div class="chips">${ORDINE_C.map(s => `<span class="chip" aria-pressed="${ORDINE_C.indexOf(s) <= ORDINE_C.indexOf(c.stato || "contatto")}">${STATI_C[s]}</span>`).join("")}</div>
+  <h3>Presentazioni mandate</h3><div class="list">${(c.presentazioni || []).slice().reverse().map(pr => `<div class="row" style="flex-wrap:wrap"><span class="grow"><span class="who">${fmtD(pr.data)} · ${pr.opere.length} ${pr.opere.length === 1 ? "opera" : "opere"}</span><span class="what" style="display:block;white-space:normal">${esc(pr.opere.map(id => operaById(id)?.titolo || "opera tolta").join(", "))}</span></span><span class="bdg ${pr.inviata ? "ok" : "warn"}">${pr.inviata ? "Inviata a " + esc(pr.a) : "Non inviata"}</span><button class="btn ghost sm" type="button" data-act="presRiscarica" data-id="${c.id}" data-pid="${pr.id}">PDF</button></div>`).join("") || '<p class="empty" style="padding:14px">Nessuna presentazione: premi «Manda presentazione».</p>'}</div>
   <h3>Preventivi</h3><div class="list">${prev.map(rigaPrev).join("") || '<p class="empty" style="padding:14px">Nessun preventivo.</p>'}</div>
   <h3>Render 3D</h3><div class="list">${studi.map(rigaStudio).join("") || '<p class="empty" style="padding:14px">Nessun render: premi «Genera render 3D».</p>'}</div>
   ${fatt.length ? `<h3>Fatture</h3><div class="list">${fatt.map(f => `<div class="row"><span class="grow"><span class="who">${esc(f.num)}</span><span class="what" style="display:block">${eur2(totFatt(f))} · scade ${fmtD(f.scad)}</span></span><span class="bdg ${f.pagata ? "ok" : ""}">${f.pagata ? "Pagata" : "Da incassare"}</span></div>`).join("")}</div>` : ""}</div>`;
@@ -1861,6 +1864,74 @@ function azioniSpese(d) {
 }
 
 
+/* =====================================================================
+   PRESENTAZIONI: dalla scheda cliente si scelgono le opere, si genera un PDF con le foto,
+   si manda per email (funzione Netlify «invia-email», SMTP Proton) e resta nella scheda.
+   Il PDF non si salva nel browser (pesa): si rigenera dalle opere scelte.
+   ===================================================================== */
+const imgDataUrl = async (src, max = 1400) => { const im = await caricaImg(srcFoto(src)); const sc = Math.min(1, max / Math.max(im.naturalWidth, im.naturalHeight)), c = document.createElement("canvas"); c.width = Math.round(im.naturalWidth * sc); c.height = Math.round(im.naturalHeight * sc); c.getContext("2d").drawImage(im, 0, 0, c.width, c.height); return { url: c.toDataURL("image/jpeg", .76), w: c.width, h: c.height }; };
+async function pdfPresentazione(c, ids, data = TODAY) {
+  await lib("jspdf"); const { jsPDF } = window.jspdf, doc = new jsPDF({ unit: "mm", format: "a4", orientation: "landscape" }), W = 297, H = 210, ACC = [255, 90, 54];
+  const op = ids.map(operaById).filter(Boolean);
+  doc.setFillColor(20, 20, 20); doc.rect(0, 0, W, H, "F");
+  try { const f = await imgDataUrl(op[0].foto, 1600), r = Math.max(W / f.w, H / f.h); doc.setGState(new doc.GState({ opacity: .45 })); doc.addImage(f.url, "JPEG", (W - f.w * r) / 2, (H - f.h * r) / 2, f.w * r, f.h * r); doc.setGState(new doc.GState({ opacity: 1 })); } catch (e) {}
+  doc.setTextColor(241, 237, 230); doc.setFont("helvetica", "bold"); doc.setFontSize(44); doc.text(BRAND.nome.toUpperCase(), 18, 40);
+  doc.setFillColor(...ACC); doc.rect(18, 48, 30, 2, "F");
+  doc.setFont("helvetica", "normal"); doc.setFontSize(16); doc.text(`Opere per ${c.nome}`, 18, 62); doc.setFontSize(11); doc.text(`${dmy(data)} · ${op.length} ${op.length === 1 ? "opera" : "opere"} · ${BRAND.sotto}`, 18, 70);
+  doc.setFontSize(10); doc.text(`${BRAND.luogo} · ${BRAND.tel} · ${BRAND.mail}`, 18, H - 14);
+  for (const [i, o] of op.entries()) {
+    doc.addPage(); doc.setFillColor(246, 245, 242); doc.rect(0, 0, W, H, "F");
+    const bx = 14, by = 14, bw = 168, bh = H - 28;
+    try { const f = await imgDataUrl(o.foto, 1100), r = Math.min(bw / f.w, bh / f.h); doc.addImage(f.url, "JPEG", bx + (bw - f.w * r) / 2, by + (bh - f.h * r) / 2, f.w * r, f.h * r); } catch (e) {}
+    const tx = 192, tw = W - tx - 16; let y = 30;
+    doc.setTextColor(150, 147, 141); doc.setFont("helvetica", "normal"); doc.setFontSize(9); doc.text(`${pad(i + 1)} / ${pad(op.length)} · ${(o.tipo || "").toUpperCase()}`, tx, y); y += 10;
+    doc.setTextColor(30, 30, 28); doc.setFont("helvetica", "bold"); doc.setFontSize(22); const tt = doc.splitTextToSize(o.titolo.toUpperCase(), tw); doc.text(tt, tx, y); y += tt.length * 9 + 2;
+    doc.setFillColor(...ACC); doc.rect(tx, y, 18, 1.4, "F"); y += 9;
+    doc.setFont("helvetica", "normal"); doc.setFontSize(11); doc.setTextColor(60, 60, 58);
+    if (o.perche) { const p = doc.splitTextToSize(o.perche, tw); doc.text(p, tx, y); y += p.length * 5.2 + 6; }
+    doc.setFontSize(9.5); doc.setTextColor(110, 108, 104);
+    [["Anno", o.anno], ["Tecnica", o.tecnica], ["Misure", o.misure], ["Prezzo", o.prezzo]].filter(([, v]) => v).forEach(([k, v]) => { const l = doc.splitTextToSize(String(v), tw - 22); doc.setFont("helvetica", "bold"); doc.text(k, tx, y); doc.setFont("helvetica", "normal"); doc.text(l, tx + 22, y); y += l.length * 4.6 + 2.5; });
+    doc.setFontSize(8); doc.text(BRAND.nome.toUpperCase(), tx, H - 14);
+  }
+  return new Uint8Array(doc.output("arraybuffer"));
+}
+const b64 = u8 => { let s = ""; for (let i = 0; i < u8.length; i += 32768) s += String.fromCharCode.apply(null, u8.subarray(i, i + 32768)); return btoa(s); };
+async function azioniPres(d) {
+  switch (d.act) {
+    case "presCliente": UI.pres = { cliente: +d.id, sel: [] }; UI.fc = "tutte"; location.hash = "catalogo"; toast("Tocca le opere da mettere nella presentazione"); return true;
+    case "presAnnulla": { const cid = UI.pres.cliente; UI.pres = null; location.hash = "clienti/" + cid; return true; }
+    case "presGenera": {
+      const c = cli(UI.pres.cliente), ids = [...UI.pres.sel]; toast("Preparo il PDF con le foto…");
+      let pdf; try { pdf = await pdfPresentazione(c, ids); } catch (e) { toast("PDF non riuscito: controlla la connessione e riprova"); return true; }
+      UI.presPdf = { pdf, ids, cliente: c.id, nome: `Cartacadabra per ${c.nome.replace(/[\\/:*?"<>|]/g, "")}.pdf` };
+      const testo = `Buongiorno ${c.ref || c.nome},\nin allegato una selezione di opere di ${BRAND.nome} che potrebbero interessarle: ${ids.map(id => operaById(id)?.titolo).filter(Boolean).join(", ")}.\nSe una le piace, possiamo vederla dal vivo o pensarne una su misura per il suo spazio.\n\nUn saluto,\n${BRAND.nome} · ${BRAND.tel}`;
+      dlg("Manda la presentazione", `<dl class="kv"><dt>A</dt><dd>${esc(c.email || "email mancante")}</dd><dt>Allegato</dt><dd>${esc(UI.presPdf.nome)} · ${(pdf.length / 1048576).toFixed(1).replace(".", ",")} MB · ${ids.length} opere</dd></dl>
+        <div class="form"><label>Oggetto<input id="prO" value="${esc(`${BRAND.nome}: alcune opere per ${c.nome}`)}"></label><label>Messaggio<textarea id="prT" rows="7">${esc(testo)}</textarea></label></div>
+        ${c.email ? "" : `<div class="alert"><span>!</span><span>Il cliente non ha un'email: aggiungila nella sua scheda, poi rigenera.</span></div>`}`,
+        `<button class="btn ghost" value="x">Annulla</button><button class="btn ghost" type="button" data-act="presScarica">Scarica PDF</button><button class="btn" type="button" data-act="presInvia" ${c.email ? "" : "disabled"}>Invia per email</button>`);
+      return true; }
+    case "presScarica": scarica(UI.presPdf.pdf, UI.presPdf.nome, "application/pdf"); registraPres(false); return true;
+    case "presInvia": {
+      const c = cli(UI.presPdf.cliente), btn = $("[data-act=presInvia]"); btn.disabled = true; btn.textContent = "Invio…";
+      try {
+        const r = await fetch("/.netlify/functions/invia-email", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ to: c.email, subject: $("#prO").value, text: $("#prT").value, filename: UI.presPdf.nome, pdf: b64(UI.presPdf.pdf) }) });
+        const j = await r.json().catch(() => ({}));
+        if (!r.ok) throw new Error(j.errore || "Invio non riuscito");
+        registraPres(true); $("#dlg").close(); toast(`Presentazione mandata a ${c.email}`);
+      } catch (e) { btn.disabled = false; btn.textContent = "Invia per email"; toast(String(e.message || e).includes("Failed") ? "Invio possibile solo dal sito pubblicato su Netlify" : e.message); }
+      return true; }
+    case "presRiscarica": { const c = cli(d.id), pr = (c.presentazioni || []).find(x => x.id === +d.pid); toast("Rigenero il PDF…"); try { scarica(await pdfPresentazione(c, pr.opere, pr.data), `Cartacadabra per ${c.nome} ${pr.data}.pdf`, "application/pdf"); } catch (e) { toast("PDF non riuscito"); } return true; }
+  }
+  return false;
+}
+function registraPres(inviata) {
+  const c = cli(UI.presPdf.cliente), list = (c.presentazioni ||= []), ult = list[list.length - 1];
+  if (ult && ult.data === TODAY && ult.opere.join() === UI.presPdf.ids.join()) { ult.inviata = ult.inviata || inviata; if (inviata) ult.a = c.email; }
+  else list.push({ id: S.next++, data: TODAY, opere: UI.presPdf.ids, inviata, a: inviata ? c.email : "" });
+  if (inviata) { UI.pres = null; promuovi(c, "contatto"); }
+  save(); if (inviata) location.hash = "clienti/" + c.id; else render();
+}
+
 /* ================= RENDER E AZIONI ================= */
 function render() {
   chiudi3d(); const { v, id } = route();
@@ -1887,7 +1958,8 @@ function nuovaRichiesta(nome, tel, email, cosa) {
 document.addEventListener("click", async e => {
   const t = e.target.closest("button,[data-act],[data-opera],[data-post],[data-vopera],[data-gal],a[data-go]"); if (!t) return; const d = t.dataset;
   if (d.go) { if (d.fp) UI.fp = d.fp; if (d.conti) UI.conti = d.conti; location.hash = d.go; return; }
-  if (d.act && (await azioniStudio(d, t) || azioniSpese(d))) return;
+  if (d.psel) { const id = +d.psel, s = UI.pres.sel; s.includes(id) ? s.splice(s.indexOf(id), 1) : s.push(id); render(); return; }
+  if (d.act && (await azioniStudio(d, t) || azioniSpese(d) || await azioniPres(d))) return;
   if (d.fcl) { UI.fcl = d.fcl; render(); return; }
   if (d.sv) { UI.st3d?.vista(d.sv); return; }
   if (d.fp && !d.act) { UI.fp = d.fp; render(); return; }
