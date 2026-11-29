@@ -1,7 +1,6 @@
-# Cartacadabra
+# Cartacadabra · gestionale
 
-Repository di cartacadabra.it.
+Gestionale del laboratorio (sito statico, un file `index.html` + foto in `img/`).
 
-- `main` — sito pubblicato (provvisorio)
-- `sito` — sviluppo del sito
-- `gestionale` — sviluppo del gestionale
+- `studio3d/` — render 3D dello spazio con le opere
+- Pubblicato su Netlify: ogni push su questo branch aggiorna il sito.
