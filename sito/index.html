@@ -391,6 +391,42 @@ body.vetrina main{padding-bottom:30px}
 .pg.toc .body{grid-template-columns:1fr;align-items:center}.toc ol{margin:0;padding:0;list-style:none;font-size:clamp(10px,1.3vw,14px)}
 .toc li{display:flex;gap:8px;border-bottom:1px dotted #cfccc6;padding:4px 0}.toc li span:first-child{flex:1}
 @media print{@page{size:330mm 240mm;margin:0}body>*:not(#stampa){display:none!important}#stampa{display:block!important;position:static!important;padding:0!important;background:#fff!important}.sp-bar{display:none!important}.pg{box-shadow:none;margin:0;max-width:none;width:330mm;height:240mm;break-after:page}}
+
+/* Lavoro: sottoschede e scheda cliente (dal Pirintivatore) */
+.sotto{display:flex;gap:4px;border-bottom:1px solid var(--line);margin:-4px 0 18px;position:sticky;top:0;background:var(--bg);z-index:5}
+.sotto a{flex:1;text-align:center;padding:11px 6px;color:var(--dim);text-decoration:none;font-weight:600;font-size:14px;border-bottom:2px solid transparent;margin-bottom:-1px}
+.sotto a[aria-current]{color:var(--ink);border-color:var(--accent)}
+.pc-sec{display:flex;justify-content:space-between;align-items:baseline;margin:22px 2px 8px;font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--dim)}
+.pc-sec span{font-weight:400}
+.pc-card{background:var(--surface);border:1px solid var(--line);border-radius:4px;padding:16px;margin-top:14px}
+.pc-card h2{font-size:15px;margin:0 0 12px}
+.pc-item{border-top:1px solid var(--line);padding:12px 0}.pc-item:first-of-type{border-top:0;padding-top:0}
+.pc-item .hd{display:flex;gap:8px;align-items:center}.pc-item .hd select{flex:1;font-weight:600}
+.pc-item .x{border:0;background:none;font-size:24px;line-height:1;color:var(--dim);cursor:pointer;width:40px;height:40px}
+.pc-item .rw{display:grid;grid-template-columns:1.2fr .8fr 1fr 1fr;gap:8px;margin-top:8px;align-items:end}
+.pc-item .rw.once{grid-template-columns:1.2fr 1fr 1fr}
+.pc .lab{display:block;font-size:11.5px;color:var(--dim);margin-bottom:4px}
+.pc .in.r{text-align:right}
+.pc-amt{display:block;text-align:right;font-weight:700;padding:10px 0;font-variant-numeric:tabular-nums}
+.pc .addsel{display:block;margin-top:12px}.pc .addsel .mini{display:none}
+.pc-rates{display:flex;justify-content:space-between;align-items:center;margin-top:16px;padding-top:14px;border-top:1px solid var(--line);font-weight:600}
+.pc-step{display:flex;align-items:center;border:1px solid var(--line);border-radius:4px;overflow:hidden}
+.pc-step button{width:44px;height:44px;border:0;background:var(--surface);font-size:20px;cursor:pointer;color:var(--ink)}
+.pc-step input{width:48px;height:44px;border:0;border-inline:1px solid var(--line);text-align:center;font:inherit;font-weight:700;background:transparent;color:var(--ink)}
+.pc-res{background:var(--ink);color:var(--bg);border-radius:4px;padding:20px;margin-top:14px;text-align:center}
+.pc-res .cap{font-size:12px;opacity:.7;text-transform:uppercase;letter-spacing:.08em}
+.pc-res .big{font-size:40px;font-weight:800;margin:6px 0;font-variant-numeric:tabular-nums}
+.pc-res .rata{display:flex;justify-content:center;gap:8px;opacity:.9}
+.pc-xrow{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-top:1px solid var(--line)}.pc-xrow:first-of-type{border-top:0}
+.pc-money{display:flex;align-items:center;gap:6px}.pc-money input{width:110px}
+.pc-locked .in,.pc-locked select{opacity:.7}.pc-locked .x,.pc-locked .addsel,.pc-locked .pc-step button{display:none}
+.pc-lock{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;background:var(--surface);border:1px solid var(--accent);border-left-width:4px;border-radius:4px;padding:12px 14px;margin-top:6px}
+.pc-lock b{display:block}.pc-btns{display:flex;gap:6px}.pc-date{min-width:170px}
+.pc-doc{white-space:pre-wrap;font-family:ui-monospace,Menlo,monospace;font-size:12.5px;line-height:1.5;max-height:60vh;overflow:auto;background:var(--bg);border:1px solid var(--line);padding:12px}
+.pc.hasacts{padding-bottom:150px}
+.pc-acts{position:fixed;left:0;right:0;bottom:calc(64px + env(safe-area-inset-bottom));z-index:20;padding:10px 14px;background:linear-gradient(to top,var(--bg) 70%,transparent)}
+.pc-acts>div{display:flex;gap:8px;max-width:760px;margin:0 auto}.pc-acts .btn{flex:1;min-height:48px}
+@media (max-width:560px){.pc-item .rw{grid-template-columns:1fr 1fr}.pc-item .rw.once{grid-template-columns:1fr 1fr}.pc-item .rw .pay{grid-column:1/-1}.pc-res .big{font-size:34px}}
 </style>
 </head>
 <body>
@@ -1346,11 +1382,12 @@ const IC = {
   social: '<circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="M8.2 10.8l7.6-4.4M8.2 13.2l7.6 4.4"/>',
   conti: '<rect x="3" y="5" width="18" height="15" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>'
 };
-const VIEWS = [["clienti", "Clienti"], ["preventivi", "Preventivi"], ["studio", "Studio 3D"], ["catalogo", "Catalogo"], ["social", "Social"], ["conti", "Conti"]];
+const VIEWS = [["clienti", "Lavoro"], ["studio", "Studio 3D"], ["catalogo", "Opere"], ["social", "Social"]];
+const LAVORO = ["clienti", "preventivi", "conti"];
 const ALL = [...VIEWS.map(v => v[0]), "vetrina", "dati"];
 const route = () => { let [v, id] = location.hash.slice(1).split("/"); if (v === "render") v = "studio"; return { v: ALL.includes(v) ? v : "clienti", id }; };
 function nav() {
-  const v = route().v, n = { preventivi: S.prev.filter(p => p.stato === "richiesta").length, social: S.post.filter(p => p.stato === "bozza").length, catalogo: S.nuove.length };
+  const v0 = route().v, v = LAVORO.includes(v0) ? "clienti" : v0, n = { clienti: S.prev.filter(p => p.stato === "richiesta").length, social: S.post.filter(p => p.stato === "bozza").length, catalogo: S.nuove.length };
   $("#nav").innerHTML = VIEWS.map(([k, l]) => `<a href="#${k}" ${k === v ? 'aria-current="page"' : ""}>${svg(IC[k])}<span>${l}</span>${n[k] ? `<span class="n">${n[k]}</span>` : ""}</a>`).join("");
   $("#mG").toggleAttribute("aria-current", v !== "vetrina"); $("#mV").toggleAttribute("aria-current", v === "vetrina");
   document.body.classList.toggle("vetrina", v === "vetrina");
@@ -1387,7 +1424,7 @@ function vPreventivi(id) {
   if (id) return vPrev(id);
   const q = UI.q.toLowerCase(), ok = p => UI.fp === "tutti" || (UI.fp === "aperti" ? ["richiesta", "bozza", "inviato"].includes(p.stato) : p.stato === UI.fp);
   const list = S.prev.filter(p => ok(p) && (!q || (p.titolo + " " + cli(p.cliente).nome).toLowerCase().includes(q))).sort((a, b) => b.data.localeCompare(a.data));
-  return `<div class="page">${testa("Dal preventivatore", "Preventivi")}
+  return `<div class="page">${sottoLavoro("preventivi")}${testa("Lavoro", "Preventivi")}
   <div class="toolbar"><input class="in" id="q" type="search" placeholder="Cerca per lavoro o cliente" value="${esc(UI.q)}"><button class="btn" type="button" data-act="nuovoPrev">+ Nuovo</button></div>
   <div class="chips">${FP.map(([k, l]) => `<button class="chip" type="button" data-fp="${k}" aria-pressed="${UI.fp === k}">${l}</button>`).join("")}</div>
   <div class="list" style="margin-top:14px">${list.map(rigaPrev).join("") || '<p class="empty" style="padding:14px">Nessun preventivo con questo filtro.</p>'}</div></div>`;
@@ -1530,7 +1567,7 @@ function leggiPost(p) { p.data = $("#pD").value || p.data; p.ora = $("#pO").valu
 /* ================= CONTI: FATTURE E SCADENZE ================= */
 function vConti() {
   const tab = UI.conti;
-  const head = `<div class="page">${testa("Fatture, scadenze e spese", "Conti")}<div class="chips">${[["fatture", "Fatture"], ["scadenze", "Scadenze"], ["spese", "Spese"]].map(([k, l]) => `<button class="chip" type="button" data-conti="${k}" aria-pressed="${tab === k}">${l}</button>`).join("")}</div>`;
+  const head = `<div class="page">${sottoLavoro("conti")}${testa("Lavoro", "Conti", "Fatture, scadenze e spese")}<div class="chips">${[["fatture", "Fatture"], ["scadenze", "Scadenze"], ["spese", "Spese"]].map(([k, l]) => `<button class="chip" type="button" data-conti="${k}" aria-pressed="${tab === k}">${l}</button>`).join("")}</div>`;
   if (tab === "spese") return head + vSpese() + "</div>";
   if (tab === "fatture") {
     const daInc = S.fatt.filter(f => !f.pagata), anno = S.fatt.filter(f => f.data.startsWith(TODAY.slice(0, 4)));
@@ -1776,37 +1813,220 @@ function presentaStudio(st) {
 }
 
 /* =====================================================================
-   CLIENTI: scheda, preventivi, invio preventivo e contratto, render 3D del cliente
+   CLIENTI · portati dal gestionale Pirintivatore di Piri AI Studio e adattati a Cartacadabra.
+   Lista divisa per stato (in elaborazione, da mandare, in attesa di risposta, in lavorazione);
+   scheda con dati, voci del lavoro, rate, totale grande, costi extra a carico del cliente,
+   preventivo e contratto in PDF mandati per email (Proton via /api/invia-email, oppure a mano),
+   conferma e blocco della scheda, data di consegna. Più le parti di Cartacadabra:
+   presentazioni, spazi e render 3D, fatture.
    ===================================================================== */
-const STATI_C = { contatto: "Contatto", preventivo: "Preventivo inviato", contratto: "Contratto inviato", acquisito: "Cliente acquisito" };
-const ORDINE_C = ["contatto", "preventivo", "contratto", "acquisito"];
-const promuovi = (c, s) => { if (ORDINE_C.indexOf(s) > ORDINE_C.indexOf(c.stato || "contatto")) c.stato = s; };
-const bdgC = s => `<span class="bdg ${s === "acquisito" ? "ok" : s === "contatto" ? "" : "nuovo"}">${STATI_C[s || "contatto"]}</span>`;
+const TIPI_V = { opera: "Opera su commissione", scenografia: "Scenografia", allestimento: "Allestimento", noleggio: "Noleggio", laboratorio: "Laboratorio", trasporto: "Trasporto e montaggio", altro: "Altra voce" };
+const STATI_C = { "": "In elaborazione", pronto: "Da mandare", preventivo: "In attesa di risposta", contratto: "In attesa di risposta", confermato: "In lavorazione" };
+const GRUPPI_C = [["elab", "In elaborazione"], ["ready", "Da mandare"], ["conf", "In attesa di risposta"], ["lav", "In lavorazione"]];
+const ORDINE_C = ["", "pronto", "preventivo", "contratto", "confermato"];
+const VECCHI_C = { contatto: "", acquisito: "confermato" };
+function normC(c) {
+  if (c.stato in VECCHI_C) c.stato = VECCHI_C[c.stato];
+  if (!ORDINE_C.includes(c.stato || "")) c.stato = ""; c.stato = c.stato || "";
+  if (!Array.isArray(c.voci)) c.voci = [{ id: 1, tipo: "opera", desc: "", q: 1, p: 0, once: true }];
+  if (!Array.isArray(c.extra) || !c.extra.length) c.extra = [{ id: 1, desc: "Trasporto", p: 0 }, { id: 2, desc: "Montaggio", p: 0 }];
+  c.nRate = Math.min(24, Math.max(1, Math.round(+c.nRate) || 1));
+  c.nextV = Math.max(c.voci.reduce((m, v) => Math.max(m, +v.id || 0), 0) + 1, +c.nextV || 1);
+  return c;
+}
+// la funzione già usata da presentazioni e preventivi: porta avanti lo stato, mai indietro
+const promuovi = (c, s) => { normC(c); s = VECCHI_C[s] ?? s; if (ORDINE_C.indexOf(s) > ORDINE_C.indexOf(c.stato)) c.stato = s; };
+const importoV = v => v.once ? (+v.p || 0) : (+v.q || 0) * (+v.p || 0);
+const totC = c => c.voci.reduce((s, v) => s + importoV(v), 0);
+const rataC = c => totC(c) / (c.nRate || 1);
+const gruppoC = c => c.stato === "confermato" ? "lav" : (c.stato === "preventivo" || c.stato === "contratto") ? "conf" : c.stato === "pronto" ? "ready" : "elab";
+const bloccata = c => c.stato === "contratto" || c.stato === "confermato";
+const hashC = c => JSON.stringify([c.voci, c.nRate, c.extra]);
+const nomeV = v => v.tipo === "altro" ? (v.desc || "Voce") : TIPI_V[v.tipo] + (v.desc ? ": " + v.desc : "");
+const rigaV = v => v.once ? "una tantum " + eur2(+v.p || 0) : `${num(+v.q || 0)} × ${eur2(+v.p || 0)} = ${eur2(importoV(v))}`;
+const etichettaQ = t => t === "noleggio" ? "Giorni" : t === "laboratorio" ? "Ore" : "Qtà";
+const pagamentoC = c => c.nRate === 1 ? "un'unica soluzione" : `${c.nRate} rate da ${eur2(rataC(c))}`;
+const extraTxt = c => { const xs = c.extra.filter(x => x.desc); return xs.length ? "Costi a carico del cliente, non inclusi nel totale: " + xs.map(x => x.desc.toLowerCase() + (+x.p > 0 ? " (" + eur2(+x.p) + ")" : "")).join(", ") + "." : ""; };
+const committente = c => c.nome + (c.piva ? ", P.IVA/C.F. " + c.piva : "") + (c.indirizzo || c.citta ? ", con sede in " + [c.indirizzo, c.citta].filter(Boolean).join(", ") : "") + (c.ref ? ", nella persona di " + c.ref : "");
+const artista = () => BRAND.nome + (BRAND.titolare ? ", " + BRAND.titolare : "") + ", P.IVA " + (BRAND.piva || "____________") + (BRAND.luogo ? ", " + BRAND.luogo : "");
+const subC = c => c.stato === "confermato" ? (c.fine ? "Consegna il " + fmtD(c.fine) : "Consegna da indicare")
+  : c.stato === "pronto" ? "Preventivo salvato" + (c.savedAt ? " il " + fmtD(c.savedAt) : "") + ", da mandare"
+  : c.stato ? (c.stato === "contratto" ? "Contratto inviato" : "Preventivo inviato") + (c.sentAt ? " il " + fmtD(c.sentAt) : "")
+  : [c.ref || c.email, c.citta].filter(Boolean).join(" · ") || "Nessun contatto";
+
+/* sottoschede della sezione Lavoro: Clienti, Preventivi, Conti */
+const sottoLavoro = cur => `<nav class="sotto" aria-label="Lavoro">${[["clienti", "Clienti"], ["preventivi", "Preventivi"], ["conti", "Conti"]].map(([k, l]) => `<a href="#${k}" ${k === cur ? 'aria-current="page"' : ""}>${l}</a>`).join("")}</nav>`;
+
 function vClienti(id) {
   if (id) return vCliente(id);
-  const q = UI.q.toLowerCase(), f = UI.fcl || "tutti", list = S.clienti.filter(c => (f === "tutti" || (c.stato || "contatto") === f) && (!q || (c.nome + " " + (c.ref || "") + " " + (c.citta || "")).toLowerCase().includes(q)));
-  return `<div class="page">${testa("Anagrafica", "Clienti")}
-  <div class="toolbar"><input class="in" id="q" type="search" placeholder="Cerca per nome o città" value="${esc(UI.q)}"><button class="btn" type="button" data-act="nuovoCliente">+ Nuovo cliente</button></div>
-  <div class="chips">${[["tutti", "Tutti"], ...Object.entries(STATI_C)].map(([k, l]) => `<button class="chip" type="button" data-fcl="${k}" aria-pressed="${f === k}">${l}</button>`).join("")}</div>
-  <div class="list" style="margin-top:14px">${list.map(c => `<a class="row" href="#clienti/${c.id}" style="text-decoration:none"><span class="av">${esc(ini(c.nome))}</span><span class="grow"><span class="who">${esc(c.nome)}</span><span class="what" style="display:block">${esc([c.ref, c.citta].filter(Boolean).join(" · ") || "—")} · ${S.prev.filter(p => p.cliente === c.id).length} preventivi · ${S.studi.filter(s => s.cliente === c.id).length} render</span></span>${bdgC(c.stato)}</a>`).join("") || '<p class="empty" style="padding:14px">Nessun cliente.</p>'}</div></div>`;
+  S.clienti.forEach(normC);
+  const q = UI.q.toLowerCase(), list = S.clienti.filter(c => !q || [c.nome, c.ref, c.email, c.citta].join(" ").toLowerCase().includes(q));
+  const riga = c => `<a class="row" href="#clienti/${c.id}" style="text-decoration:none"><span class="av">${esc(ini(c.nome))}</span><span class="grow"><span class="who">${esc(c.nome || "Senza nome")}</span><span class="what" style="display:block">${esc(subC(c))}</span></span>${totC(c) ? `<span class="bdg">${eur(totC(c))}</span>` : ""}</a>`;
+  const gruppi = GRUPPI_C.map(([g, l]) => { let xs = list.filter(c => gruppoC(c) === g); if (g === "lav") xs = xs.slice().sort((a, b) => (a.fine || "9999").localeCompare(b.fine || "9999")); return xs.length ? `<h3 class="pc-sec">${l}<span>${xs.length}</span></h3><div class="list">${xs.map(riga).join("")}</div>` : ""; }).join("");
+  return `<div class="page pc">${sottoLavoro("clienti")}${testa("Lavoro", "Clienti")}
+  <div class="toolbar"><input class="in" id="q" type="search" placeholder="Cerca un cliente" value="${esc(UI.q)}" aria-label="Cerca un cliente"><button class="btn" type="button" data-act="nuovoCliente">+ Nuovo cliente</button></div>
+  ${gruppi || `<p class="empty" style="padding:30px 4px">${q ? "Nessun risultato: prova con un altro nome." : "Nessun cliente: tocca «Nuovo cliente» per aggiungere il primo."}</p>`}</div>`;
 }
+
 function vCliente(id) {
   const c = cli(id); if (!c.id) return `<div class="page"><p>Cliente non trovato. <a href="#clienti">Torna ai clienti</a></p></div>`;
-  const prev = S.prev.filter(p => p.cliente === c.id), studi = S.studi.filter(s => s.cliente === c.id), fatt = S.fatt.filter(f => f.cliente === c.id);
-  return `<div class="page"><a class="link" href="#clienti">← Clienti</a>${testa(STATI_C[c.stato || "contatto"], esc(c.nome))}
-  <dl class="kv"><dt>Referente</dt><dd>${esc(c.ref || "—")}</dd><dt>Telefono</dt><dd>${c.tel ? `<a href="${telHref(c.tel)}">${esc(c.tel)}</a>` : "—"}</dd><dt>Email</dt><dd>${esc(c.email || "—")}</dd><dt>Indirizzo</dt><dd>${esc([c.indirizzo, c.citta].filter(Boolean).join(", ") || "—")}</dd><dt>P.IVA / CF</dt><dd>${esc(c.piva || "—")}</dd>${c.note ? `<dt>Note</dt><dd>${esc(c.note)}</dd>` : ""}</dl>
-  <div class="toolbar"><button class="btn" type="button" data-act="presCliente" data-id="${c.id}">Manda presentazione</button><button class="btn ghost" type="button" data-act="spazioCliente" data-id="${c.id}">Foto e misure dello spazio</button><button class="btn ghost" type="button" data-act="studioCliente" data-id="${c.id}">Genera render 3D</button><button class="btn ghost" type="button" data-act="prevCliente" data-id="${c.id}">Nuovo preventivo</button><button class="btn ghost" type="button" data-act="modCliente" data-id="${c.id}">Modifica dati</button></div>
-  <h3>Percorso</h3><div class="chips">${ORDINE_C.map(s => `<span class="chip" aria-pressed="${ORDINE_C.indexOf(s) <= ORDINE_C.indexOf(c.stato || "contatto")}">${STATI_C[s]}</span>`).join("")}</div>
+  normC(c);
+  const L = bloccata(c), studi = S.studi.filter(s => s.cliente === c.id), fatt = S.fatt.filter(f => f.cliente === c.id), prevVecchi = S.prev.filter(p => p.cliente === c.id);
+  const f = (l, v) => v ? `<dt>${l}</dt><dd>${v}</dd>` : "";
+  const lock = c.stato === "confermato"
+    ? `<div class="pc-lock"><div><b>In lavorazione</b>Confermato${c.confirmedAt ? " il " + fmtD(c.confirmedAt) : ""}.</div><label class="pc-date"><span class="lab">Data di consegna</span><input type="date" class="in" id="cFine" value="${esc(c.fine || "")}"></label><div class="pc-btns"><button class="btn ghost sm" type="button" data-act="cSblocca" data-id="${c.id}">Sblocca</button></div></div>`
+    : c.stato === "preventivo" || c.stato === "contratto"
+    ? `<div class="pc-lock"><div><b>In attesa di risposta</b>${c.stato === "contratto" ? "Contratto inviato" : "Preventivo inviato"}${c.sentAt ? " il " + fmtD(c.sentAt) : ""}.</div><div class="pc-btns"><button class="btn sm" type="button" data-act="cConferma" data-id="${c.id}">Confermato</button>${L ? `<button class="btn ghost sm" type="button" data-act="cSblocca" data-id="${c.id}">Sblocca</button>` : ""}</div></div>`
+    : c.stato === "pronto" ? `<div class="pc-lock"><div><b>Da mandare</b>Preventivo salvato${c.savedAt ? " il " + fmtD(c.savedAt) : ""}. Tocca «Manda preventivo» per inviarlo.</div></div>` : "";
+  const opz = v => (v.tipo === "altro" ? ["altro"] : []).concat(Object.keys(TIPI_V).filter(k => k !== "altro")).map(k => `<option value="${k}" ${k === v.tipo ? "selected" : ""}>${esc(k === "altro" ? (v.desc || "Altra voce") : TIPI_V[k])}</option>`).join("");
+  const ro = L ? " readonly" : "", dis = L ? " disabled" : "";
+  const voci = c.voci.length ? c.voci.map(v => `<div class="pc-item" data-v="${v.id}">
+      <div class="hd"><select class="in pc-tipo" data-f="tipo" aria-label="Tipo di voce"${dis}>${opz(v)}</select><button class="x" type="button" data-act="cTogliV" data-id="${c.id}" data-v="${v.id}" aria-label="Togli la voce">×</button></div>
+      <input class="in" style="margin-top:8px" data-f="desc" value="${esc(v.desc)}" placeholder="${v.tipo === "altro" ? "Che voce è?" : "Dettaglio (es. drago 2 m dipinto)"}" aria-label="Dettaglio della voce"${ro}>
+      <div class="rw${v.once ? " once" : ""}"><label class="pay"><span class="lab">Prezzo</span><select class="in" data-f="once" aria-label="Tipo di prezzo"${dis}><option value="1" ${v.once ? "selected" : ""}>Una tantum</option><option value="" ${v.once ? "" : "selected"}>A quantità</option></select></label>
+      ${v.once ? "" : `<label><span class="lab">${etichettaQ(v.tipo)}</span><input class="in r" data-f="q" type="number" inputmode="decimal" step="any" min="0" value="${esc(v.q)}"${ro}></label>`}
+      <label><span class="lab">${v.once ? "Importo €" : "Prezzo unitario €"}</span><input class="in r" data-f="p" type="number" inputmode="decimal" step="any" min="0" value="${esc(v.p || "")}" placeholder="0"${ro}></label>
+      <div><span class="lab" style="text-align:right">Importo</span><span class="pc-amt" id="cA${v.id}">${eur2(importoV(v))}</span></div></div></div>`).join("")
+    : `<p class="empty" style="margin:0">Nessuna voce. Aggiungi la prima.</p>`;
+  return `<div class="page pc${L ? "" : " hasacts"}"><a class="link" href="#clienti">← Clienti</a>${testa(STATI_C[c.stato], esc(c.nome))}
+  ${lock}
+  <section class="pc-card"><p class="sub" style="margin:0">${esc(c.oggetto || "Nessun lavoro indicato")}</p>
+  <dl class="kv">${f("Referente", esc(c.ref))}${f("Tel. referente", c.refTel ? `<a href="${telHref(c.refTel)}">${esc(c.refTel)}</a>` : "")}${f("Email", esc(c.email))}${f("Telefono", c.tel ? `<a href="${telHref(c.tel)}">${esc(c.tel)}</a>` : "")}${f("Sito", esc(c.sito))}${f("P.IVA / C.F.", esc(c.piva))}${f("Indirizzo", esc([c.indirizzo, c.citta].filter(Boolean).join(", ")))}${f("SDI", esc(c.sdi))}${f("PEC", esc(c.pec))}${f("Inizio", c.inizio ? fmtD(c.inizio) : "")}${f("Seguito da", esc(c.segue))}${f("Note", esc(c.note))}</dl>
+  <div class="toolbar" style="margin-top:4px"><button class="btn ghost sm" type="button" data-act="modCliente" data-id="${c.id}">Modifica dati</button><button class="btn ghost sm" type="button" data-act="presCliente" data-id="${c.id}">Manda presentazione</button><button class="btn ghost sm" type="button" data-act="spazioCliente" data-id="${c.id}">Foto e misure dello spazio</button><button class="btn ghost sm" type="button" data-act="studioCliente" data-id="${c.id}">Render 3D</button></div></section>
+  <section class="pc-card${L ? " pc-locked" : ""}" id="cVoci" data-cid="${c.id}"><h2>Lavoro e prezzi</h2>${voci}
+  <label class="addsel"><span class="mini">Aggiungi voce</span><select class="in" id="cAgg" data-cid="${c.id}"><option value="">+ Aggiungi voce…</option>${Object.entries(TIPI_V).map(([k, l]) => `<option value="${k}">${l}</option>`).join("")}</select></label>
+  <div class="pc-rates"><span>Numero di rate</span><div class="pc-step"><button type="button" data-act="cRate" data-id="${c.id}" data-d="-1" aria-label="Una rata in meno">−</button><input id="cN" type="number" inputmode="numeric" min="1" max="24" value="${c.nRate}" aria-label="Numero di rate"${ro}><button type="button" data-act="cRate" data-id="${c.id}" data-d="1" aria-label="Una rata in più">+</button></div></div></section>
+  <section class="pc-res" aria-live="polite"><div class="cap">Totale · IVA esclusa</div><div class="big" id="cTot">${eur2(totC(c))}</div><div class="rata"><span id="cRl">${c.nRate === 1 ? "In un'unica rata" : "In " + c.nRate + " rate da"}</span><b id="cRv">${eur2(rataC(c))}</b></div></section>
+  <section class="pc-card${L ? " pc-locked" : ""}" id="cExtra" data-cid="${c.id}"><h2>Costi extra a carico del cliente</h2>${c.extra.map(x => `<div class="pc-xrow"><span>${esc(x.desc)}</span><span class="pc-money"><input class="in r" data-x="${x.id}" type="number" inputmode="decimal" step="any" min="0" placeholder="0" value="${esc(x.p || "")}" aria-label="${esc(x.desc)} €"${ro}><span>€</span></span></div>`).join("")}<p class="lettere">Non inclusi nel totale: li paga il cliente.</p></section>
+  <button class="btn ghost" type="button" style="width:100%;margin-top:14px" data-act="cDoc" data-id="${c.id}" data-k="${L ? "c" : "q"}">${L ? "Vedi il contratto" : "Genera preventivo"}</button>
   <h3>Presentazioni mandate</h3><div class="list">${(c.presentazioni || []).slice().reverse().map(pr => `<div class="row" style="flex-wrap:wrap"><span class="grow"><span class="who">${fmtD(pr.data)} · ${pr.opere.length} ${pr.opere.length === 1 ? "opera" : "opere"}</span><span class="what" style="display:block;white-space:normal">${esc(pr.opere.map(id => operaById(id)?.titolo || "opera tolta").join(", "))}</span></span><span class="bdg ${pr.inviata ? "ok" : "warn"}">${pr.inviata ? "Inviata a " + esc(pr.a) : "Non inviata"}</span><button class="btn ghost sm" type="button" data-act="presRiscarica" data-id="${c.id}" data-pid="${pr.id}">PDF</button></div>`).join("") || '<p class="empty" style="padding:14px">Nessuna presentazione: premi «Manda presentazione».</p>'}</div>
-  <h3>Preventivi</h3><div class="list">${prev.map(rigaPrev).join("") || '<p class="empty" style="padding:14px">Nessun preventivo.</p>'}</div>
   <h3>Spazi e render 3D</h3><div class="list">${studi.map(rigaStudio).join("") || '<p class="empty" style="padding:14px">Nessuno spazio: premi «Foto e misure dello spazio».</p>'}</div>
-  ${fatt.length ? `<h3>Fatture</h3><div class="list">${fatt.map(f => `<div class="row"><span class="grow"><span class="who">${esc(f.num)}</span><span class="what" style="display:block">${eur2(totFatt(f))} · scade ${fmtD(f.scad)}</span></span><span class="bdg ${f.pagata ? "ok" : ""}">${f.pagata ? "Pagata" : "Da incassare"}</span></div>`).join("")}</div>` : ""}</div>`;
+  ${prevVecchi.length ? `<h3>Altri preventivi</h3><div class="list">${prevVecchi.map(rigaPrev).join("")}</div>` : ""}
+  ${fatt.length ? `<h3>Fatture</h3><div class="list">${fatt.map(x => `<div class="row"><span class="grow"><span class="who">${esc(x.num)}</span><span class="what" style="display:block">${eur2(totFatt(x))} · scade ${fmtD(x.scad)}</span></span><span class="bdg ${x.pagata ? "ok" : ""}">${x.pagata ? "Pagata" : "Da incassare"}</span></div>`).join("")}</div>` : ""}
+  ${L ? "" : `<div class="pc-acts"><div>${c.stato === "pronto" ? `<button class="btn" type="button" data-act="cInvio" data-id="${c.id}" data-k="q">Manda preventivo</button>` : `<button class="btn${c.stato === "preventivo" ? " ghost" : ""}" type="button" data-act="cSalvaPrev" data-id="${c.id}">Salva preventivo</button>`}<button class="btn ghost" type="button" data-act="cInvio" data-id="${c.id}" data-k="c">Invia contratto</button></div></div>`}</div>`;
 }
+
+const CAMPI_C = [["nome", "Nome o ragione sociale", "text", "organization"], ["ref", "Referente", "text", "name"], ["refTel", "Telefono del referente", "tel", "tel"], ["email", "Email", "email", "email"], ["tel", "Telefono della sede", "tel", ""], ["piva", "P. IVA o codice fiscale", "text", ""], ["indirizzo", "Indirizzo", "text", "street-address"], ["citta", "Città", "text", "address-level2"], ["sito", "Sito web", "url", "url"], ["sdi", "Codice SDI", "text", ""], ["pec", "PEC", "email", ""], ["oggetto", "Lavoro richiesto", "text", ""], ["inizio", "Data di inizio", "date", ""], ["segue", "Seguito da", "text", ""]];
 function formCliente(c = {}) {
-  const f = (k, l, t = "text", ac = "") => `<label>${l}<input id="c_${k}" type="${t}" value="${esc(c[k] || "")}" ${ac ? `autocomplete="${ac}"` : ""}></label>`;
-  return `<div class="form">${f("nome", "Nome o ente", "text", "organization")}<div class="two">${f("ref", "Referente", "text", "name")}${f("tel", "Telefono", "tel", "tel")}</div>${f("email", "Email", "email", "email")}<div class="two">${f("indirizzo", "Indirizzo", "text", "street-address")}${f("citta", "Città", "text", "address-level2")}</div>${f("piva", "P.IVA o codice fiscale")}<label>Note<textarea id="c_note" rows="2">${esc(c.note || "")}</textarea></label></div>`;
+  const f = ([k, l, t, ac]) => `<label>${l}<input id="c_${k}" type="${t}" value="${esc(c[k] || "")}" ${ac ? `autocomplete="${ac}"` : ""}></label>`;
+  const due = (a, b) => `<div class="two">${f(a)}${f(b)}</div>`, C = Object.fromEntries(CAMPI_C.map(x => [x[0], x]));
+  return `<div class="form">${f(C.nome)}${due(C.ref, C.refTel)}${due(C.email, C.tel)}${f(C.piva)}${due(C.indirizzo, C.citta)}${f(C.sito)}${due(C.sdi, C.pec)}${f(C.oggetto)}${due(C.inizio, C.segue)}<label>Note per il contratto<textarea id="c_note" rows="3">${esc(c.note || "")}</textarea></label></div>`;
 }
-const leggiCliente = c => { ["nome", "ref", "tel", "email", "indirizzo", "citta", "piva", "note"].forEach(k => c[k] = $("#c_" + k).value.trim()); return c; };
+const leggiCliente = c => { [...CAMPI_C.map(x => x[0]), "note"].forEach(k => c[k] = $("#c_" + k).value.trim()); return c; };
+
+/* testi e PDF */
+function testoPrevC(c) {
+  return `PREVENTIVO\n${dmy(TODAY)}\n\nPer: ${c.nome}${c.ref ? " (alla c.a. di " + c.ref + ")" : ""}${c.oggetto ? "\nOggetto: " + c.oggetto : ""}\n\n${c.voci.map(v => "• " + nomeV(v) + " — " + rigaV(v)).join("\n") || "Nessuna voce"}\n\nTotale: ${eur2(totC(c))}\nPagamento: ${pagamentoC(c)}\n\nImporti IVA esclusa.${extraTxt(c) ? "\n\n" + extraTxt(c) : ""}`;
+}
+function pdfPrevC(c) {
+  return buildPdf([
+    { t: "h1", testo: BRAND.nome }, { t: "p", testo: `${BRAND.sotto} · ${BRAND.luogo} · ${BRAND.tel} · ${BRAND.mail}`, centro: true }, { t: "spazio" },
+    { t: "h2", testo: `Preventivo del ${dmy(TODAY)}` }, { t: "p", testo: "Per: " + committente(c) }, ...(c.oggetto ? [{ t: "p", testo: "Oggetto: " + c.oggetto }] : []), { t: "spazio" },
+    ...c.voci.map(v => ({ t: "riga", testo: nomeV(v) + (v.once ? "" : ` · ${num(+v.q || 0)} × ${eur2(+v.p || 0)}`), destra: eur2(importoV(v)) })), { t: "spazio" },
+    { t: "riga", testo: "Totale (IVA esclusa)", destra: eur2(totC(c)), grassetto: true }, { t: "p", testo: "Pagamento: " + pagamentoC(c) + "." },
+    ...(extraTxt(c) ? [{ t: "p", testo: extraTxt(c) }] : []), { t: "spazio" }, { t: "p", testo: "Validità dell'offerta: 30 giorni." }
+  ], { titolo: "Preventivo " + c.nome, colore: "#ff5a36" });
+}
+function bloccoContratto(c) {
+  const tot = totC(c);
+  return [
+    { t: "h1", testo: "Contratto per la realizzazione di opere in cartapesta" }, { t: "p", testo: "Data: " + dmy(TODAY), centro: true }, { t: "spazio" },
+    { t: "h2", testo: "Oggetto" }, { t: "p", testo: c.oggetto || c.nome },
+    { t: "h2", testo: "Parti" }, { t: "p", testo: `Il presente contratto è stipulato tra ${committente(c)}, di seguito «Committente», e ${artista()}, di seguito «Artista».` },
+    { t: "h2", testo: "Articolo 1 – Oggetto del contratto" }, { t: "p", testo: "L'Artista si impegna a realizzare quanto segue:" },
+    ...c.voci.map(v => ({ t: "riga", testo: nomeV(v) + (v.once ? "" : ` · ${num(+v.q || 0)} × ${eur2(+v.p || 0)}`), destra: eur2(importoV(v)) })), { t: "riga", testo: "Totale", destra: eur2(tot), grassetto: true },
+    { t: "h2", testo: "Articolo 2 – Compenso e modalità di pagamento" }, { t: "p", testo: `Il compenso complessivo è pari a ${eur2(tot)} (euro ${euroInLettere(tot)}) IVA esclusa, da corrispondere in ${pagamentoC(c)}. Ogni pagamento avverrà previa emissione di regolare fattura.` },
+    { t: "h2", testo: "Articolo 3 – Tempi e consegna" }, { t: "p", testo: `${c.inizio ? "I lavori iniziano il " + dmy(c.inizio) + ". " : ""}${c.fine ? "La consegna è prevista per il " + dmy(c.fine) + ". " : "La data di consegna è concordata per iscritto. "}Ritardi dovuti a cause non imputabili all'Artista spostano la consegna di pari tempo.` },
+    { t: "h2", testo: "Articolo 4 – Attività extra" }, { t: "p", testo: "Le attività non previste dal presente contratto e richieste successivamente saranno oggetto di accordo e compenso separato, da definire per iscritto prima dell'esecuzione." },
+    { t: "h2", testo: "Articolo 5 – Opera originale e cura" }, { t: "p", testo: "L'opera resta un'opera originale dell'Artista, che può fotografarla e mostrarla nel proprio catalogo e sui propri canali, salvo diverso accordo scritto. La cartapesta va tenuta al riparo da pioggia e umidità prolungata." },
+    ...(extraTxt(c) ? [{ t: "p", testo: extraTxt(c).replace("del cliente", "del Committente") }] : []), ...(c.note ? [{ t: "p", testo: "Condizioni particolari: " + c.note }] : []),
+    { t: "spazio" }, { t: "p", testo: `Per accettazione firmare e inviare a ${BRAND.mail}.` }, { t: "spazio" }, { t: "riga", testo: "Firma dell'Artista", destra: "Firma del Committente" }
+  ];
+}
+const pdfContrC = c => buildPdf(bloccoContratto(c), { titolo: "Contratto " + c.nome, colore: "#ff5a36" });
+const testoContrC = c => bloccoContratto(c).map(b => b.t === "spazio" ? "" : b.t === "riga" ? `• ${b.testo}${b.destra ? " — " + b.destra : ""}` : b.t === "h1" || b.t === "h2" ? "\n" + b.testo.toUpperCase() : b.testo).join("\n").trim();
+const nomeFile = (k, c) => `${k === "q" ? "Preventivo" : "Contratto"} ${c.nome.replace(/[\\/:*?"<>|]/g, "")}.pdf`;
+
+function invioC(c, k) {
+  const isQ = k === "q";
+  const testo = `Buongiorno${c.ref ? " " + c.ref : ""},\n\n` + (isQ ? "le invio il preventivo come concordato.\n\n" + testoPrevC(c)
+    : `le invio in allegato il contratto per ${c.oggetto || "il lavoro concordato"}.\nTotale ${eur2(totC(c))} IVA esclusa, da corrispondere in ${pagamentoC(c)}.\n\nPer accettazione lo firmi e me lo rimandi.`) + `\n\nResto a disposizione.\n${BRAND.nome} · ${BRAND.tel}`;
+  dlg(isQ ? "Manda preventivo" : "Invia contratto", `<div class="form"><label>A<input id="sTo" type="email" value="${esc(c.email || "")}" placeholder="Email del cliente"></label><label>Oggetto<input id="sSub" value="${esc((isQ ? "Preventivo" : "Contratto") + " — " + (c.oggetto || c.nome))}"></label><label>Messaggio<textarea id="sBody" rows="10">${esc(testo)}</textarea></label></div>
+    <p class="lettere">Allegato: ${esc(nomeFile(k, c))}${isQ ? "" : " · dopo l'invio la scheda si blocca"}${isQ ? "" : ". Il contratto è generato dall'app: controllalo prima di mandarlo."}</p><div id="sEsito"></div>`,
+    `<button class="btn ghost" value="x">Annulla</button><button class="btn ghost" type="button" data-act="cPdf" data-id="${c.id}" data-k="${k}">Scarica PDF</button><button class="btn" type="button" data-act="cManda" data-id="${c.id}" data-k="${k}">Invia</button>`);
+}
+function segnaInviato(c, k) {
+  c.stato = k === "c" ? "contratto" : (c.stato === "contratto" ? "contratto" : "preventivo");
+  c.sentAt = TODAY; save(); if ($("#dlg").open) $("#dlg").close(); render();
+  toast(k === "c" ? "Contratto inviato: scheda bloccata" : "Preventivo inviato: in attesa di risposta");
+}
+// doppio tocco per le azioni che non si annullano
+const armato = (t, testo) => { if (t.dataset.armed) return true; t.dataset.armed = "1"; t.textContent = testo; setTimeout(() => { if (document.contains(t)) { delete t.dataset.armed; render(); } }, 4000); return false; };
+
+async function azioniClienti(d, t) {
+  const c = d.id ? cli(d.id) : null;
+  switch (d.act) {
+    case "nuovoCliente": UI.ritorno = d.ritorno || null; dlg("Nuovo cliente", formCliente(), `<button class="btn ghost" value="x">Annulla</button><button class="btn" type="button" data-act="creaCliente">Crea cliente</button>`); return true;
+    case "creaCliente": { const n = normC(leggiCliente({ id: S.next++, stato: "", creato: TODAY })); if (!n.nome) return toast("Inserisci almeno il nome del cliente"), true; S.clienti.unshift(n); save(); $("#dlg").close();
+      if (UI.ritorno === "studio") { UI.studio.cliente = n.id; render(); toast(`${n.nome} aggiunto e associato al render`); } else location.hash = "clienti/" + n.id; return true; }
+    case "modCliente": dlg("Modifica cliente", formCliente(c), `<button class="btn ghost" type="button" data-act="cElimina" data-id="${c.id}" style="color:var(--warn)">Elimina cliente</button><button class="btn ghost" value="x">Annulla</button><button class="btn" type="button" data-act="salvaCliente" data-id="${c.id}">Salva</button>`); return true;
+    case "salvaCliente": leggiCliente(c); if (!c.nome) return toast("Il nome non può essere vuoto"), true; save(); $("#dlg").close(); render(); toast("Dati salvati"); return true;
+    case "cElimina": if (!armato(t, "Tocca di nuovo per eliminare")) return true; S.clienti = S.clienti.filter(x => x !== c); save(); $("#dlg").close(); location.hash = "clienti"; toast(`${c.nome} eliminato`); return true;
+    case "cTogliV": c.voci = c.voci.filter(v => v.id !== +d.v); modificatoC(c); render(); return true;
+    case "cRate": c.nRate = Math.min(24, Math.max(1, c.nRate + +d.d)); modificatoC(c); aggiornaC(c); $("#cN").value = c.nRate; return true;
+    case "cSalvaPrev": if (!c.voci.length || !totC(c)) return toast("Aggiungi almeno una voce con il prezzo"), true; c.stato = "pronto"; c.savedAt = TODAY; c.hashPrev = hashC(c); save(); render(); toast("Preventivo salvato: ora puoi mandarlo"); return true;
+    case "cDoc": { const k = d.k, txt = k === "q" ? testoPrevC(c) : testoContrC(c);
+      dlg(k === "q" ? "Preventivo" : "Contratto", `<div class="pc-doc"></div>`, `<button class="btn ghost" value="x">Chiudi</button><button class="btn ghost" type="button" data-act="cCopia" data-id="${c.id}" data-k="${k}">Copia testo</button><button class="btn ghost" type="button" data-act="cPdf" data-id="${c.id}" data-k="${k}">Scarica PDF</button>${bloccata(c) ? "" : `<button class="btn" type="button" data-act="cInvio" data-id="${c.id}" data-k="${k}">Invia</button>`}`);
+      $(".pc-doc").textContent = txt; return true; }
+    case "cCopia": copia(d.k === "q" ? testoPrevC(c) : testoContrC(c)); return true;
+    case "cPdf": scarica(d.k === "q" ? pdfPrevC(c) : pdfContrC(c), nomeFile(d.k, c), "application/pdf"); return true;
+    case "cInvio": if (d.k === "q" && (!c.voci.length || !totC(c))) return toast("Aggiungi almeno una voce con il prezzo"), true; invioC(c, d.k); return true;
+    case "cManda": { const to = $("#sTo").value.trim(), k = d.k;
+      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(to)) return toast("Inserisci un indirizzo email valido"), true;
+      if (!armato(t, "Tocca di nuovo per inviare a " + to)) return true;
+      t.disabled = true; t.textContent = "Invio…";
+      try {
+        const r = await fetch("/api/invia-email", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ to, subject: $("#sSub").value, text: $("#sBody").value, filename: nomeFile(k, c), pdf: b64(k === "q" ? pdfPrevC(c) : pdfContrC(c)) }) });
+        const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.errore || "Invio non riuscito");
+        if (!c.email) c.email = to; segnaInviato(c, k);
+      } catch (e) {
+        t.disabled = false; t.textContent = "Riprova";
+        const m = `mailto:${encodeURIComponent(to).replace(/%40/g, "@")}?subject=${encodeURIComponent($("#sSub").value)}&body=${encodeURIComponent($("#sBody").value)}`;
+        $("#sEsito").innerHTML = `<div class="alert"><span>!</span><span>${esc(String(e.message || e).includes("Failed") || String(e.message || e).includes("JSON") ? "Invio automatico possibile solo dal gestionale online." : e.message)} Puoi mandarlo dalla tua mail: scarica il PDF, apri la mail e allegalo, poi segna come inviato.</span></div>
+          <div class="toolbar"><a class="btn ghost sm" href="${esc(m)}">Apri nella mail</a><button class="btn ghost sm" type="button" data-act="cPdf" data-id="${c.id}" data-k="${k}">Scarica PDF</button><button class="btn sm" type="button" data-act="cSegna" data-id="${c.id}" data-k="${k}">L'ho inviato</button></div>`;
+      }
+      return true; }
+    case "cSegna": if (!armato(t, "Confermi? Tocca di nuovo")) return true; segnaInviato(c, d.k); return true;
+    case "cConferma": if (!armato(t, "Tocca di nuovo per confermare")) return true; c.stato = "confermato"; c.confirmedAt = TODAY; save(); render(); toast(`${c.nome} è in lavorazione: indica la data di consegna`); return true;
+    case "cSblocca": if (!armato(t, "Tocca di nuovo per sbloccare")) return true; c.stato = "preventivo"; save(); render(); return true;
+  }
+  return false;
+}
+// una modifica a voci, rate o extra dopo «Salva preventivo» lo rimette in elaborazione
+function modificatoC(c) { if (c.stato === "pronto" && c.hashPrev !== hashC(c)) { c.stato = ""; save(); render(); return true; } save(); return false; }
+function aggiornaC(c) {
+  c.voci.forEach(v => { const a = $("#cA" + v.id); if (a) a.textContent = eur2(importoV(v)); });
+  if ($("#cTot")) { $("#cTot").textContent = eur2(totC(c)); $("#cRl").textContent = c.nRate === 1 ? "In un'unica rata" : "In " + c.nRate + " rate da"; $("#cRv").textContent = eur2(rataC(c)); }
+}
+document.addEventListener("input", e => {
+  const t = e.target, box = t.closest("#cVoci,#cExtra"); if (!box) return;
+  const c = cli(box.dataset.cid); if (!c.id || bloccata(c)) return;
+  if (t.id === "cN") { const n = Math.round(+t.value); if (n >= 1) c.nRate = Math.min(24, n); }
+  else if (t.dataset.x) { const x = c.extra.find(x => x.id === +t.dataset.x); x.p = +t.value || 0; }
+  else { const it = t.closest("[data-v]"), v = it && c.voci.find(v => v.id === +it.dataset.v), k = t.dataset.f; if (!v || !k || k === "tipo" || k === "once") return; v[k] = k === "desc" ? t.value : (+t.value || 0); }
+  if (modificatoC(c)) { const sel = t.closest("[data-v]") ? `[data-v="${t.closest("[data-v]").dataset.v}"] [data-f="${t.dataset.f}"]` : t.id ? "#" + t.id : `[data-x="${t.dataset.x}"]`, el = $(sel); el?.focus(); return; }
+  aggiornaC(c);
+});
+document.addEventListener("change", e => {
+  const t = e.target;
+  if (t.id === "cAgg" && t.value) { const c = cli(t.dataset.cid), k = t.value; const v = { id: c.nextV++, tipo: k, desc: "", q: k === "noleggio" ? 3 : k === "laboratorio" ? 2 : 1, p: 0, once: !(k === "noleggio" || k === "laboratorio") }; c.voci.push(v); modificatoC(c); render(); $(`[data-v="${v.id}"] [data-f="${k === "altro" ? "desc" : "p"}"]`)?.focus(); return; }
+  if (t.id === "cFine") { const c = cli(route().id); c.fine = t.value; save(); return; }
+  const it = t.closest("#cVoci [data-v]"); if (!it || !["tipo", "once"].includes(t.dataset.f)) return;
+  const c = cli(t.closest("#cVoci").dataset.cid), v = c.voci.find(v => v.id === +it.dataset.v);
+  if (t.dataset.f === "tipo") v.tipo = t.value; else { v.once = !!t.value; if (!v.once && !v.q) v.q = 1; }
+  modificatoC(c); render();
+});
+
 function testoContratto(p) {
   const c = cli(p.cliente), t = conIva(imponibile(p), p.iva);
   return [
@@ -2040,8 +2260,7 @@ document.addEventListener("click", async e => {
   const t = e.target.closest("button,[data-act],[data-opera],[data-post],[data-vopera],[data-gal],a[data-go]"); if (!t) return; const d = t.dataset;
   if (d.go) { if (d.fp) UI.fp = d.fp; if (d.conti) UI.conti = d.conti; location.hash = d.go; return; }
   if (d.psel) { const id = +d.psel, s = UI.pres.sel; s.includes(id) ? s.splice(s.indexOf(id), 1) : s.push(id); render(); return; }
-  if (d.act && (await azioniStudio(d, t) || azioniSpese(d) || azioniSpazio(d) || await azioniPres(d))) return;
-  if (d.fcl) { UI.fcl = d.fcl; render(); return; }
+  if (d.act && (await azioniClienti(d, t) || await azioniStudio(d, t) || azioniSpese(d) || azioniSpazio(d) || await azioniPres(d))) return;
   if (d.sv) { UI.st3d?.vista(d.sv); return; }
   if (d.fp && !d.act) { UI.fp = d.fp; render(); return; }
   if (d.fc) { UI.fc = d.fc; render(); return; }

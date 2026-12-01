@@ -1,7 +1,7 @@
 // Service worker di Cartacadabra: rende l'app installabile e la apre anche con rete scarsa.
 // Le pagine si prendono sempre prima dalla rete (così gli aggiornamenti arrivano subito);
 // i dati (/api) non passano mai dalla cache.
-const CACHE = "cartacadabra-v3";
+const CACHE = "cartacadabra-v4";
 const BASE = ["/", "/index.html", "/manifest.webmanifest", "/icone/icona-192.png", "/icone/icona-512.png"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(BASE)).catch(() => {})); self.skipWaiting(); });
 self.addEventListener("activate", e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
