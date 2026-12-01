@@ -427,6 +427,20 @@ body.vetrina main{padding-bottom:30px}
 .pc-acts{position:fixed;left:0;right:0;bottom:calc(64px + env(safe-area-inset-bottom));z-index:20;padding:10px 14px;background:linear-gradient(to top,var(--bg) 70%,transparent)}
 .pc-acts>div{display:flex;gap:8px;max-width:760px;margin:0 auto}.pc-acts .btn{flex:1;min-height:48px}
 @media (max-width:560px){.pc-item .rw{grid-template-columns:1fr 1fr}.pc-item .rw.once{grid-template-columns:1fr 1fr}.pc-item .rw .pay{grid-column:1/-1}.pc-res .big{font-size:34px}}
+
+.op-mini{margin-top:8px;display:grid;grid-template-columns:1fr 1fr;gap:6px}.op-mini .btn{font-size:11px;min-height:36px;padding:6px 8px}
+.op-rit{margin-top:14px}.op-rit img.rit{max-height:180px;display:block;margin:0 auto 8px}
+img.rit,.sc-cv{background:repeating-conic-gradient(#3a3733 0 25%,#2a2825 0 50%) 0 0/16px 16px}
+.sc-cv{width:100%;max-height:56vh;object-fit:contain;touch-action:none;cursor:crosshair;display:block}
+.sc-tol{display:flex;gap:10px;align-items:center;margin:10px 0;font-size:14px}.sc-tol input{flex:1}
+.pr-stage canvas{width:100%;display:block;touch-action:none;cursor:grab;background:#000}
+.pr-strip{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px}
+.pr-strip button,.pr-add{flex:0 0 auto;width:74px;height:74px;border:1px solid var(--line);background:var(--surface);padding:0;cursor:pointer;display:grid;place-items:center;color:var(--dim);font-size:13px}
+.pr-strip button[aria-pressed=true]{outline:3px solid var(--accent);outline-offset:-3px}
+.pr-strip img{width:100%;height:100%;object-fit:cover}.pr-strip img.rit{object-fit:contain}
+.pr-prove{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;margin-bottom:10px}
+.pr-prove button{border:1px solid var(--line);background:var(--surface);padding:0;cursor:pointer;text-align:left;color:var(--ink)}
+.pr-prove img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block}.pr-prove small{display:block;padding:6px 8px;font-size:12px}
 </style>
 </head>
 <body>
@@ -1472,21 +1486,23 @@ const FC = [["tutte", "Tutte"], ["cat", "Nel catalogo"], ["da", "Da catalogare"]
 function vCatalogo() {
   const q = UI.q.toLowerCase(), list = S.opere.filter(o => (UI.fc === "tutte" || (UI.fc === "cat" ? o.cat : !o.cat)) && (!q || (o.titolo + " " + o.tecnica + " " + o.dove).toLowerCase().includes(q))).sort((a, b) => b.anno.localeCompare(a.anno));
   return `<div class="page">${testa("Catalogo d'arte", "Le opere", "Ogni foto che fai a un'opera arriva qui. La catalogui con i dati e decidi se metterla subito nel catalogo pubblico.")}
-  <div class="toolbar"><button class="btn" type="button" data-act="aggiornaDrive" ${UI.drive?.busy ? "disabled" : ""}>${UI.drive?.busy ? "Aggiorno…" : "↻ Aggiorna da Drive"}</button><button class="btn ghost" type="button" data-act="nuovaOpera">+ Fotografa un'opera</button></div>
-  <p class="lettere" role="status">${esc(UI.drive?.stato || `Cerca le foto nuove nella cartella «${DRIVE.nome}», le categorizza e te le propone qui.`)}</p>
+  <div class="toolbar"><button class="btn" type="button" data-act="nuovaOpera" style="flex:1">+ Nuova opera</button></div>
+  <div class="toolbar op-mini"><button class="btn ghost sm" type="button" data-act="pdfCatalogo">Scarica catalogo</button><button class="btn ghost sm" type="button" data-act="mandaCatalogo">Manda catalogo via mail</button><button class="btn ghost sm" type="button" data-act="provaSpazio">Prova nello spazio</button><button class="btn ghost sm" type="button" data-act="aggiornaDrive" ${UI.drive?.busy ? "disabled" : ""}>${UI.drive?.busy ? "Aggiorno…" : "↻ Da Drive"}</button></div>
+  ${UI.drive?.stato ? `<p class="lettere" role="status">${esc(UI.drive.stato)}</p>` : ""}
   ${pannelloNuove()}
   <div class="toolbar"><input class="in" id="q" type="search" placeholder="Cerca un'opera" value="${esc(UI.q)}"></div>
   <div class="chips">${FC.map(([k, l]) => `<button class="chip" type="button" data-fc="${k}" aria-pressed="${UI.fc === k}">${l}</button>`).join("")}</div>
   ${UI.pres ? `<div class="alert" style="background:var(--accent-soft);color:var(--ink);flex-wrap:wrap;align-items:center;position:sticky;top:70px;z-index:5"><span class="grow"><b>Presentazione per ${esc(cli(UI.pres.cliente).nome)}</b> · tocca le opere da mandare · ${UI.pres.sel.length} ${UI.pres.sel.length === 1 ? "scelta" : "scelte"}</span><button class="btn sm" type="button" data-act="presGenera" ${UI.pres.sel.length ? "" : "disabled"}>Genera PDF</button><button class="btn ghost sm" type="button" data-act="presAnnulla">Annulla</button></div>` : ""}
-  <div class="opere">${list.map(o => UI.pres ? `<button class="op" type="button" data-psel="${o.id}" aria-pressed="${UI.pres.sel.includes(o.id)}" style="${UI.pres.sel.includes(o.id) ? "outline:3px solid var(--accent);outline-offset:-3px" : ""}"><img src="${srcFoto(o.foto)}" alt="" loading="lazy"><span><b>${UI.pres.sel.includes(o.id) ? "✓ " : ""}${esc(o.titolo)}</b><small>${esc(o.anno)} · ${esc(o.misure || o.tecnica)}</small></span></button>` : `<button class="op" type="button" data-opera="${o.id}"><img src="${srcFoto(o.foto)}" alt="" loading="lazy"><span><b>${esc(o.titolo)}</b><small>${esc(o.anno)} · ${esc(o.tecnica)}</small>${o.cat ? "" : '<span class="bdg nuovo" style="justify-self:start">Da catalogare</span>'}</span></button>`).join("") || '<p class="empty">Nessuna opera.</p>'}</div>
-  <h3>Esporta</h3><div class="toolbar" style="margin-top:6px"><button class="btn" type="button" data-act="pdfCatalogo">Scarica il catalogo in PDF</button><button class="btn ghost" type="button" data-act="stampa">Catalogo impaginato</button></div>
-  <p class="sample">Il PDF contiene le schede (testo); «Catalogo impaginato» è il catalogo d'arte 33 × 24 cm con le foto (stile catalogo da museo), pronto da stampare o salvare in PDF.</p></div>`;
+  <div class="opere">${list.map(o => UI.pres ? `<button class="op" type="button" data-psel="${o.id}" aria-pressed="${UI.pres.sel.includes(o.id)}" style="${UI.pres.sel.includes(o.id) ? "outline:3px solid var(--accent);outline-offset:-3px" : ""}"><img src="${srcFoto(o.foto)}" alt="" loading="lazy"><span><b>${UI.pres.sel.includes(o.id) ? "✓ " : ""}${esc(o.titolo)}</b><small>${esc(o.anno)} · ${esc(o.misure || o.tecnica)}</small></span></button>` : `<button class="op" type="button" data-opera="${o.id}"><img src="${srcFoto(o.foto)}" alt="" loading="lazy"><span><b>${esc(o.titolo)}</b><small>${esc(o.anno)} · ${esc(o.tecnica)}${o.ritaglio ? " · scontornata" : ""}</small>${o.cat ? "" : '<span class="bdg nuovo" style="justify-self:start">Da catalogare</span>'}</span></button>`).join("") || '<p class="empty">Nessuna opera.</p>'}</div>
+  <button class="btn" type="button" data-act="stampa" style="width:100%;margin-top:22px">Visualizza catalogo</button>
+  <p class="sample">Il catalogo d'arte impaginato con le foto, pronto da stampare o salvare in PDF.</p></div>`;
 }
 function apriOpera(id) {
   const o = operaById(id); if (!o) return; UI.sel = o.id;
   dlg(o.titolo, `${galleria(o)}
   <dl class="kv"><dt>Anno</dt><dd>${esc(o.anno)}</dd><dt>Tecnica</dt><dd>${esc(o.tecnica)}</dd><dt>Misure</dt><dd>${esc(o.misure || "—")}</dd><dt>Dove / per chi</dt><dd>${esc(o.dove || "—")}</dd><dt>Perché</dt><dd>${esc(o.perche || "—")}</dd>${o.prezzo ? `<dt>Prezzo</dt><dd>${esc(o.prezzo)}</dd>` : ""}</dl>
-  <label style="display:flex;gap:10px;align-items:center"><input type="checkbox" data-act="toggleCat" ${o.cat ? "checked" : ""} style="width:22px;height:22px"> Nel catalogo pubblico</label>`,
+  <label style="display:flex;gap:10px;align-items:center"><input type="checkbox" data-act="toggleCat" ${o.cat ? "checked" : ""} style="width:22px;height:22px"> Nel catalogo pubblico</label>
+  <div class="op-rit">${o.ritaglio ? `<img src="${esc(o.ritaglio)}" alt="Opera scontornata" class="rit">` : ""}<div class="toolbar"><button class="btn ghost sm" type="button" data-act="scontorna" data-id="${o.id}">${o.ritaglio ? "Rifai lo scontorno" : "Scontorna"}</button>${o.ritaglio ? `<button class="btn ghost sm" type="button" data-act="provaSpazio" data-opera="${o.id}">Prova nello spazio</button><button class="btn ghost sm" type="button" data-act="togliRitaglio">Togli scontorno</button>` : ""}</div></div>`,
   `<button class="btn ghost" value="x">Chiudi</button><button class="btn ghost" type="button" data-act="eliminaOpera">Elimina</button><button class="btn" type="button" data-act="postDaOpera">Prepara il post</button>`);
 }
 const galleria = o => { const g = o.galleria && o.galleria.length ? o.galleria : [o.foto]; return `<img id="galBig" src="${esc(srcFoto(g[0]))}" alt="${esc(o.titolo)}" style="width:100%;max-height:52vh;object-fit:contain;background:#000">${g.length > 1 ? `<div class="gal">${g.map((f, i) => `<img src="${esc(srcFoto(f))}" alt="Foto ${i + 1}" data-gal="${esc(srcFoto(f))}" ${i ? "" : 'aria-current="true"'}>`).join("")}</div>` : ""}`; };
@@ -1892,7 +1908,7 @@ function vCliente(id) {
   ${lock}
   <section class="pc-card"><p class="sub" style="margin:0">${esc(c.oggetto || "Nessun lavoro indicato")}</p>
   <dl class="kv">${f("Referente", esc(c.ref))}${f("Tel. referente", c.refTel ? `<a href="${telHref(c.refTel)}">${esc(c.refTel)}</a>` : "")}${f("Email", esc(c.email))}${f("Telefono", c.tel ? `<a href="${telHref(c.tel)}">${esc(c.tel)}</a>` : "")}${f("Sito", esc(c.sito))}${f("P.IVA / C.F.", esc(c.piva))}${f("Indirizzo", esc([c.indirizzo, c.citta].filter(Boolean).join(", ")))}${f("SDI", esc(c.sdi))}${f("PEC", esc(c.pec))}${f("Inizio", c.inizio ? fmtD(c.inizio) : "")}${f("Seguito da", esc(c.segue))}${f("Note", esc(c.note))}</dl>
-  <div class="toolbar" style="margin-top:4px"><button class="btn ghost sm" type="button" data-act="modCliente" data-id="${c.id}">Modifica dati</button><button class="btn ghost sm" type="button" data-act="presCliente" data-id="${c.id}">Manda presentazione</button><button class="btn ghost sm" type="button" data-act="spazioCliente" data-id="${c.id}">Foto e misure dello spazio</button><button class="btn ghost sm" type="button" data-act="studioCliente" data-id="${c.id}">Render 3D</button></div></section>
+  <div class="toolbar" style="margin-top:4px"><button class="btn ghost sm" type="button" data-act="modCliente" data-id="${c.id}">Modifica dati</button><button class="btn ghost sm" type="button" data-act="presCliente" data-id="${c.id}">Manda presentazione</button><button class="btn ghost sm" type="button" data-act="spazioCliente" data-id="${c.id}">Foto e misure dello spazio</button><button class="btn ghost sm" type="button" data-act="provaSpazio" data-id="${c.id}">Prova un'opera nello spazio</button><button class="btn ghost sm" type="button" data-act="studioCliente" data-id="${c.id}">Render 3D</button></div></section>
   <section class="pc-card${L ? " pc-locked" : ""}" id="cVoci" data-cid="${c.id}"><h2>Lavoro e prezzi</h2>${voci}
   <label class="addsel"><span class="mini">Aggiungi voce</span><select class="in" id="cAgg" data-cid="${c.id}"><option value="">+ Aggiungi voce…</option>${Object.entries(TIPI_V).map(([k, l]) => `<option value="${k}">${l}</option>`).join("")}</select></label>
   <div class="pc-rates"><span>Numero di rate</span><div class="pc-step"><button type="button" data-act="cRate" data-id="${c.id}" data-d="-1" aria-label="Una rata in meno">−</button><input id="cN" type="number" inputmode="numeric" min="1" max="24" value="${c.nRate}" aria-label="Numero di rate"${ro}><button type="button" data-act="cRate" data-id="${c.id}" data-d="1" aria-label="Una rata in più">+</button></div></div></section>
@@ -1900,7 +1916,7 @@ function vCliente(id) {
   <section class="pc-card${L ? " pc-locked" : ""}" id="cExtra" data-cid="${c.id}"><h2>Costi extra a carico del cliente</h2>${c.extra.map(x => `<div class="pc-xrow"><span>${esc(x.desc)}</span><span class="pc-money"><input class="in r" data-x="${x.id}" type="number" inputmode="decimal" step="any" min="0" placeholder="0" value="${esc(x.p || "")}" aria-label="${esc(x.desc)} €"${ro}><span>€</span></span></div>`).join("")}<p class="lettere">Non inclusi nel totale: li paga il cliente.</p></section>
   <button class="btn ghost" type="button" style="width:100%;margin-top:14px" data-act="cDoc" data-id="${c.id}" data-k="${L ? "c" : "q"}">${L ? "Vedi il contratto" : "Genera preventivo"}</button>
   <h3>Presentazioni mandate</h3><div class="list">${(c.presentazioni || []).slice().reverse().map(pr => `<div class="row" style="flex-wrap:wrap"><span class="grow"><span class="who">${fmtD(pr.data)} · ${pr.opere.length} ${pr.opere.length === 1 ? "opera" : "opere"}</span><span class="what" style="display:block;white-space:normal">${esc(pr.opere.map(id => operaById(id)?.titolo || "opera tolta").join(", "))}</span></span><span class="bdg ${pr.inviata ? "ok" : "warn"}">${pr.inviata ? "Inviata a " + esc(pr.a) : "Non inviata"}</span><button class="btn ghost sm" type="button" data-act="presRiscarica" data-id="${c.id}" data-pid="${pr.id}">PDF</button></div>`).join("") || '<p class="empty" style="padding:14px">Nessuna presentazione: premi «Manda presentazione».</p>'}</div>
-  <h3>Spazi e render 3D</h3><div class="list">${studi.map(rigaStudio).join("") || '<p class="empty" style="padding:14px">Nessuno spazio: premi «Foto e misure dello spazio».</p>'}</div>
+  <h3>Spazi e render 3D</h3>${studi.some(s => s.prove?.length) ? `<div class="pr-prove">${studi.flatMap(s => (s.prove || []).map(p => `<button type="button" data-act="vediProva" data-src="${esc(p.src)}"><img src="${esc(p.src)}" alt="Prova: ${esc(operaById(p.opera)?.titolo || "opera")}"><small>${esc(operaById(p.opera)?.titolo || "Opera")}</small></button>`)).join("")}</div>` : ""}<div class="list">${studi.map(rigaStudio).join("") || '<p class="empty" style="padding:14px">Nessuno spazio: premi «Foto e misure dello spazio».</p>'}</div>
   ${prevVecchi.length ? `<h3>Altri preventivi</h3><div class="list">${prevVecchi.map(rigaPrev).join("")}</div>` : ""}
   ${fatt.length ? `<h3>Fatture</h3><div class="list">${fatt.map(x => `<div class="row"><span class="grow"><span class="who">${esc(x.num)}</span><span class="what" style="display:block">${eur2(totFatt(x))} · scade ${fmtD(x.scad)}</span></span><span class="bdg ${x.pagata ? "ok" : ""}">${x.pagata ? "Pagata" : "Da incassare"}</span></div>`).join("")}</div>` : ""}
   ${L ? "" : `<div class="pc-acts"><div>${c.stato === "pronto" ? `<button class="btn" type="button" data-act="cInvio" data-id="${c.id}" data-k="q">Manda preventivo</button>` : `<button class="btn${c.stato === "preventivo" ? " ghost" : ""}" type="button" data-act="cSalvaPrev" data-id="${c.id}">Salva preventivo</button>`}<button class="btn ghost" type="button" data-act="cInvio" data-id="${c.id}" data-k="c">Invia contratto</button></div></div>`}</div>`;
@@ -2233,6 +2249,134 @@ function azioniSpazio(d) {
 function antSpazio() { const el = $("#spAnt"); if (el) el.innerHTML = UI.spFoto.map((u, i) => `<figure><img src="${u}" alt="Foto ${i + 1}"><button class="x" type="button" data-act="spTogli" data-i="${i}" aria-label="Togli foto">×</button></figure>`).join("") || '<p class="empty">Nessuna foto ancora.</p>'; }
 document.addEventListener("change", async e => { if (e.target.id !== "spF" || !e.target.files.length) return; for (const f of e.target.files) UI.spFoto.push((await shrink(f, 1200, .75)).url); e.target.value = ""; antSpazio(); });
 
+/* ================= SCONTORNO E PROVA NELLO SPAZIO =================
+   Scontorna: toglie lo sfondo della foto dell'opera direttamente nel telefono (niente servizi esterni).
+   «Automatico» parte dai bordi e toglie il colore dello sfondo; un tocco toglie il colore toccato; si può annullare.
+   Prova nello spazio: l'opera scontornata sopra una foto dello spazio del cliente, da trascinare e ridimensionare. */
+const SC = { max: 1000 };
+async function apriScontorno(o) {
+  const img = await caricaImg(srcFoto(o.foto)).catch(() => null); if (!img) return toast("Foto non disponibile");
+  const k = Math.min(1, SC.max / Math.max(img.naturalWidth, img.naturalHeight)), w = Math.round(img.naturalWidth * k), h = Math.round(img.naturalHeight * k);
+  const cv = document.createElement("canvas"); cv.width = w; cv.height = h; const x = cv.getContext("2d", { willReadFrequently: true }); x.drawImage(img, 0, 0, w, h);
+  UI.sc = { o, w, h, px: x.getImageData(0, 0, w, h).data, tolta: new Uint8Array(w * h), storia: [], tol: 38 };
+  dlg("Scontorna: " + o.titolo, `<canvas id="scCv" class="sc-cv" width="${w}" height="${h}" aria-label="Anteprima: tocca lo sfondo per toglierlo"></canvas>
+    <p class="lettere">Tocca «Automatico», poi tocca le parti di sfondo rimaste per toglierle. Funziona meglio con uno sfondo uniforme (muro, telo).</p>
+    <label class="sc-tol"><span>Sensibilità</span><input type="range" id="scTol" min="8" max="90" value="38"></label>
+    <div class="toolbar"><button class="btn ghost sm" type="button" data-act="scAuto">Automatico</button><button class="btn ghost sm" type="button" data-act="scAnnulla">Annulla ultimo</button><button class="btn ghost sm" type="button" data-act="scReset">Ricomincia</button></div>`,
+    `<button class="btn ghost" value="x">Chiudi</button><button class="btn" type="button" data-act="scSalva">Salva lo scontorno</button>`);
+  disegnaSc();
+  $("#scCv").addEventListener("pointerdown", e => { const r = e.target.getBoundingClientRect(), s = UI.sc; riempiSc(Math.floor((e.clientX - r.left) / r.width * s.w), Math.floor((e.clientY - r.top) / r.height * s.h)); });
+}
+const distC = (p, i, r, g, b) => Math.abs(p[i] - r) + Math.abs(p[i + 1] - g) + Math.abs(p[i + 2] - b);
+function riempiSc(sx, sy, semi) {
+  // ogni punto di partenza si porta dietro il suo colore: così toglie anche sfondi con più tinte (muro + pavimento)
+  const s = UI.sc, { w, h, px, tolta } = s, tol = s.tol * 3, seen = new Uint8Array(w * h), st = [], ref = new Int32Array(w * h);
+  s.storia.push(tolta.slice());
+  for (const [a, b] of semi || [[sx, sy]]) { const j = b * w + a; if (a >= 0 && b >= 0 && a < w && b < h && !seen[j]) { seen[j] = 1; ref[j] = j; st.push(j); } }
+  while (st.length) {
+    const j = st.pop(), r = ref[j] * 4; if (distC(px, j * 4, px[r], px[r + 1], px[r + 2]) > tol) continue; tolta[j] = 1;
+    const a = j % w, nb = [a > 0 ? j - 1 : -1, a < w - 1 ? j + 1 : -1, j - w, j + w];
+    for (const n of nb) if (n >= 0 && n < w * h && !seen[n]) { seen[n] = 1; ref[n] = ref[j]; st.push(n); }
+  }
+  disegnaSc();
+}
+function immagineSc(sfondo) {
+  const s = UI.sc, c = document.createElement("canvas"); c.width = s.w; c.height = s.h; const x = c.getContext("2d"), id = x.createImageData(s.w, s.h);
+  for (let j = 0; j < s.w * s.h; j++) { const i = j * 4; id.data[i] = s.px[i]; id.data[i + 1] = s.px[i + 1]; id.data[i + 2] = s.px[i + 2];
+    // bordo morbido: i pixel vicini allo sfondo tolto diventano semitrasparenti
+    id.data[i + 3] = s.tolta[j] ? 0 : (s.tolta[j - 1] || s.tolta[j + 1] || s.tolta[j - s.w] || s.tolta[j + s.w]) ? 140 : 255; }
+  x.putImageData(id, 0, 0); return c;
+}
+function disegnaSc() { const cv = $("#scCv"); if (!cv) return; const x = cv.getContext("2d"); x.clearRect(0, 0, cv.width, cv.height); x.drawImage(immagineSc(), 0, 0); }
+function ritaglioSc() { // taglia ai bordi dell'opera
+  const s = UI.sc; let x0 = s.w, y0 = s.h, x1 = -1, y1 = -1;
+  for (let j = 0; j < s.w * s.h; j++) if (!s.tolta[j]) { const a = j % s.w, b = (j - a) / s.w; if (a < x0) x0 = a; if (a > x1) x1 = a; if (b < y0) y0 = b; if (b > y1) y1 = b; }
+  if (x1 < 0) return null; const src = immagineSc(), c = document.createElement("canvas"); c.width = x1 - x0 + 1; c.height = y1 - y0 + 1; c.getContext("2d").drawImage(src, -x0, -y0); return c.toDataURL("image/png");
+}
+function azioniOpere(d, t) {
+  const s = UI.sc;
+  switch (d.act) {
+    case "scontorna": apriScontorno(operaById(d.id || UI.sel)); return true;
+    case "scAuto": { const semi = []; for (let a = 0; a < s.w; a += 2) semi.push([a, 0], [a, s.h - 1]); for (let b = 0; b < s.h; b += 2) semi.push([0, b], [s.w - 1, b]); riempiSc(0, 0, semi); return true; }
+    case "scAnnulla": if (s.storia.length) { s.tolta = s.storia.pop(); disegnaSc(); } return true;
+    case "scReset": s.storia.push(s.tolta); s.tolta = new Uint8Array(s.w * s.h); disegnaSc(); return true;
+    case "scSalva": { if (!s.tolta.some(v => v)) return toast("Togli prima lo sfondo (prova «Automatico»)"), true; const u = ritaglioSc(); if (!u) return toast("Hai tolto tutto: annulla e abbassa la sensibilità"), true;
+      s.o.ritaglio = u; save(); $("#dlg").close(); render(); toast("Opera scontornata", "Provala in uno spazio", () => apriProva({ opera: s.o.id })); UI.sc = null; return true; }
+    case "togliRitaglio": { const o = operaById(UI.sel), r = o.ritaglio; delete o.ritaglio; save(); $("#dlg").close(); render(); toast("Scontorno tolto", "Annulla", () => { o.ritaglio = r; save(); render(); }); return true; }
+    case "provaSpazio": apriProva({ opera: d.opera ? +d.opera : (UI.sel || null), cliente: d.id ? +d.id : null }); return true;
+    case "prSfondo": UI.prova.sfondo = d.src; UI.prova.studio = d.studio ? +d.studio : null; disegnaProvaUI(); return true;
+    case "prOpera": UI.prova.opera = +d.opera; UI.prova.pos = null; disegnaProvaUI(); return true;
+    case "prSalva": salvaProva(false); return true;
+    case "prScarica": salvaProva(true); return true;
+    case "vediProva": dlg("Prova nello spazio", `<img src="${esc(d.src)}" alt="" style="width:100%">`, `<button class="btn ghost" value="x">Chiudi</button>`); return true;
+    case "mandaCatalogo": { const n = S.opere.filter(o => o.cat).length;
+      dlg("Manda il catalogo", `<div class="form"><label>A<input id="kTo" type="email" placeholder="Email del destinatario"></label><label>Oggetto<input id="kSub" value="${esc("Catalogo " + BRAND.nome)}"></label><label>Messaggio<textarea id="kBody" rows="6">${esc(`Buongiorno,\n\nle mando il catalogo delle nostre opere in cartapesta (${n} opere).\nPer qualsiasi richiesta su misura sono a disposizione.\n\n${BRAND.nome} · ${BRAND.tel}`)}</textarea></label></div><p class="lettere">Allegato: Catalogo ${esc(BRAND.nome)}.pdf</p><div id="kEsito"></div>`,
+        `<button class="btn ghost" value="x">Annulla</button><button class="btn" type="button" data-act="kInvia">Invia</button>`); return true; }
+    case "kInvia": { const to = $("#kTo").value.trim(); if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(to)) return toast("Inserisci un indirizzo email valido"), true;
+      t.disabled = true; t.textContent = "Invio…"; const fn = `Catalogo ${BRAND.nome}.pdf`;
+      fetch("/api/invia-email", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ to, subject: $("#kSub").value, text: $("#kBody").value, filename: fn, pdf: b64(pdfCatalogo()) }) })
+        .then(async r => { const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.errore || "Invio non riuscito"); $("#dlg").close(); toast("Catalogo inviato a " + to); })
+        .catch(e => { t.disabled = false; t.textContent = "Riprova"; const m = `mailto:${to}?subject=${encodeURIComponent($("#kSub").value)}&body=${encodeURIComponent($("#kBody").value)}`;
+          $("#kEsito").innerHTML = `<div class="alert"><span>!</span><span>${esc(/Failed|JSON/.test(String(e.message)) ? "Invio automatico possibile solo dal gestionale online." : e.message)} Puoi mandarlo dalla tua mail: scarica il PDF e allegalo.</span></div><div class="toolbar"><a class="btn ghost sm" href="${esc(m)}">Apri nella mail</a><button class="btn ghost sm" type="button" data-act="pdfCatalogo">Scarica PDF</button></div>`; });
+      return true; }
+  }
+  return false;
+}
+
+/* prova nello spazio */
+function sfondiProva(cid) {
+  return S.studi.filter(s => !cid || s.cliente === cid).flatMap(s => (s.foto || []).map(f => ({ src: f.src, studio: s.id, nome: s.nome + (s.cliente ? " · " + cli(s.cliente).nome : "") })));
+}
+function apriProva({ opera = null, cliente = null }) {
+  const sf = sfondiProva(cliente).concat(cliente ? [] : []), op0 = opera || S.opere.find(o => o.ritaglio)?.id || S.opere[0]?.id;
+  UI.prova = { opera: op0, cliente, sfondo: sf[0]?.src || null, studio: sf[0]?.studio || null, pos: null, ombra: true };
+  dlg("Prova un'opera nello spazio", `<div id="prBox"></div>`, `<button class="btn ghost" value="x">Chiudi</button><button class="btn ghost" type="button" data-act="prScarica">Scarica</button><button class="btn" type="button" data-act="prSalva">Salva nella scheda</button>`);
+  disegnaProvaUI();
+}
+function disegnaProvaUI() {
+  const P = UI.prova, sf = sfondiProva(P.cliente); if (P.sfondo && !sf.some(x => x.src === P.sfondo)) sf.unshift({ src: P.sfondo, studio: "", nome: "Foto caricata" }); const ops = S.opere.slice().sort((a, b) => (b.ritaglio ? 1 : 0) - (a.ritaglio ? 1 : 0));
+  $("#prBox").innerHTML = `<div class="pr-stage">${P.sfondo ? `<canvas id="prCv" aria-label="Trascina l'opera per spostarla"></canvas>` : `<p class="empty" style="padding:30px 10px">Carica una foto dello spazio per iniziare.</p>`}</div>
+    ${P.sfondo ? `<label class="sc-tol"><span>Grandezza</span><input type="range" id="prSc" min="5" max="120" value="${Math.round((P.pos?.k || .35) * 100)}"></label><label style="display:flex;gap:8px;align-items:center;font-size:14px"><input type="checkbox" id="prOm" ${P.ombra ? "checked" : ""}> Ombra a terra</label>` : ""}
+    <h3 style="margin-top:14px">Spazio</h3><div class="pr-strip">${sf.map(x => `<button type="button" data-act="prSfondo" data-src="${esc(x.src)}" data-studio="${x.studio}" aria-pressed="${x.src === P.sfondo}" title="${esc(x.nome)}"><img src="${esc(x.src)}" alt="${esc(x.nome)}"></button>`).join("")}<label class="pr-add">+ Foto<input type="file" accept="image/*" capture="environment" id="prF" hidden></label></div>
+    <h3>Opera</h3><div class="pr-strip">${ops.map(o => `<button type="button" data-act="prOpera" data-opera="${o.id}" aria-pressed="${o.id === P.opera}" title="${esc(o.titolo)}"><img src="${esc(o.ritaglio || srcFoto(o.foto))}" alt="${esc(o.titolo)}" class="${o.ritaglio ? "rit" : ""}"></button>`).join("")}</div>
+    <p class="lettere">Le opere scontornate sono le prime. Per scontornarne una: Opere → apri l'opera → «Scontorna».</p>`;
+  if (P.sfondo) montaProva();
+}
+async function montaProva() {
+  const P = UI.prova, cv = $("#prCv"), o = operaById(P.opera);
+  const [bg, fg] = await Promise.all([caricaImg(P.sfondo), caricaImg(o.ritaglio || srcFoto(o.foto))]).catch(() => []); if (!bg || !fg || !document.contains(cv)) return;
+  const W = Math.min(1400, bg.naturalWidth), H = Math.round(W * bg.naturalHeight / bg.naturalWidth); cv.width = W; cv.height = H;
+  if (!P.pos) { // grandezza iniziale: se ci sono le misure vere usa la proporzione larghezza opera / larghezza spazio
+    const st = studioById(P.studio), k = o.dim?.l && st?.L ? Math.min(1.1, o.dim.l / st.L) : .35; P.pos = { x: .5, y: .62, k }; $("#prSc").value = Math.round(k * 100); }
+  const draw = () => { const x = cv.getContext("2d"), w = P.pos.k * W, h = w * fg.naturalHeight / fg.naturalWidth, cx = P.pos.x * W, cy = P.pos.y * H;
+    x.drawImage(bg, 0, 0, W, H);
+    if (P.ombra) { x.save(); x.fillStyle = "rgba(0,0,0,.28)"; x.filter = "blur(12px)"; x.beginPath(); x.ellipse(cx, cy + h / 2, w * .45, Math.max(6, h * .05), 0, 0, 7); x.fill(); x.restore(); }
+    x.drawImage(fg, cx - w / 2, cy - h / 2, w, h); };
+  P.draw = draw; draw();
+  let drag = null;
+  cv.onpointerdown = e => { cv.setPointerCapture(e.pointerId); const r = cv.getBoundingClientRect(); drag = { x: (e.clientX - r.left) / r.width - P.pos.x, y: (e.clientY - r.top) / r.height - P.pos.y }; };
+  cv.onpointermove = e => { if (!drag) return; const r = cv.getBoundingClientRect(); P.pos.x = (e.clientX - r.left) / r.width - drag.x; P.pos.y = (e.clientY - r.top) / r.height - drag.y; draw(); };
+  cv.onpointerup = cv.onpointercancel = () => drag = null;
+}
+function salvaProva(soloScarica) {
+  const P = UI.prova, cv = $("#prCv"); if (!cv || !cv.width) return toast("Scegli prima una foto dello spazio");
+  const url = cv.toDataURL("image/jpeg", .82), o = operaById(P.opera);
+  if (soloScarica) { const bin = atob(url.split(",")[1]), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return scarica(u, `Prova ${o.titolo}.jpg`, "image/jpeg"); }
+  let st = studioById(P.studio);
+  if (!st) { if (!P.cliente) return toast("Questa foto non è di uno spazio salvato: usa «Scarica», o apri la prova dalla scheda del cliente");
+    st = { id: S.next++, nome: "Spazio di " + cli(P.cliente).nome, cliente: P.cliente, prev: null, L: null, P: null, H: null, note: "", foto: [{ src: P.sfondo, parete: "fondo" }], opere: [], data: TODAY, img: null }; S.studi.unshift(st); P.studio = st.id; }
+  (st.prove = st.prove || []).push({ src: url, opera: o.id, data: TODAY }); if (st.cliente) promuovi(cli(st.cliente), "");
+  save(); $("#dlg").close(); render(); toast(`Prova salvata in «${st.nome}»`);
+}
+document.addEventListener("input", e => {
+  if (e.target.id === "scTol" && UI.sc) UI.sc.tol = +e.target.value;
+  if (e.target.id === "prSc" && UI.prova?.pos) { UI.prova.pos.k = e.target.value / 100; UI.prova.draw?.(); }
+});
+document.addEventListener("change", async e => {
+  if (e.target.id === "prOm") { UI.prova.ombra = e.target.checked; UI.prova.draw?.(); }
+  if (e.target.id === "prF" && e.target.files[0]) { UI.prova.sfondo = (await shrink(e.target.files[0], 1400, .8)).url; UI.prova.studio = null; UI.prova.pos = null; disegnaProvaUI(); }
+});
+
 /* ================= RENDER E AZIONI ================= */
 function render() {
   chiudi3d(); const { v, id } = route();
@@ -2260,7 +2404,7 @@ document.addEventListener("click", async e => {
   const t = e.target.closest("button,[data-act],[data-opera],[data-post],[data-vopera],[data-gal],a[data-go]"); if (!t) return; const d = t.dataset;
   if (d.go) { if (d.fp) UI.fp = d.fp; if (d.conti) UI.conti = d.conti; location.hash = d.go; return; }
   if (d.psel) { const id = +d.psel, s = UI.pres.sel; s.includes(id) ? s.splice(s.indexOf(id), 1) : s.push(id); render(); return; }
-  if (d.act && (await azioniClienti(d, t) || await azioniStudio(d, t) || azioniSpese(d) || azioniSpazio(d) || await azioniPres(d))) return;
+  if (d.act && (azioniOpere(d, t) || await azioniClienti(d, t) || await azioniStudio(d, t) || azioniSpese(d) || azioniSpazio(d) || await azioniPres(d))) return;
   if (d.sv) { UI.st3d?.vista(d.sv); return; }
   if (d.fp && !d.act) { UI.fp = d.fp; render(); return; }
   if (d.fc) { UI.fc = d.fc; render(); return; }
