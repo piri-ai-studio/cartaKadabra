@@ -1372,7 +1372,7 @@ async function avviaCloud() {
     const j = await r.json(); CLOUD.on = true; $("#demoNote").hidden = true;
     if (j.dati) { S = j.dati; CLOUD.ver = j.versione; salva(KEY, S); }
     else { S = avvio(); CLOUD.ver = 0; save(); }
-    UI.studio = null; render();
+    UI.studio = null; render(); setTimeout(() => controllaDrive(false), 1000);
   } catch (e) { /* anteprima o offline: si resta sul browser */ }
 }
 // quando torni sulla scheda dopo un po', ricarica i dati aggiornati da altri dispositivi
@@ -1686,8 +1686,7 @@ async function aggiornaDrive() {
     if (CAP.mcp) {
       const p = await chiama("Google Drive", "search_files", { query: `parentId = '${DRIVE.cartella}' and mimeType contains 'image/' and trashed = false`, pageSize: 100, excludeContentSnippets: true });
       files = (deep(p, "files") || []).filter(f => f && f.id && !noti.has(f.id) && !giaInCoda.has(f.id)).map(f => ({ id: f.id, nome: f.title || f.name || "foto", mime: f.mimeType, size: +f.fileSize || 0 }));
-    } else if (CLOUD.on) { // sul gestionale online il Drive non è ancora collegato: niente foto finte
-      UI.drive.busy = false; UI.drive.stato = "Il collegamento con Google Drive non è ancora attivo qui. Per ora aggiungi le foto con «+ Nuova opera» (scatta o scegli dalla galleria)."; render(); toast(UI.drive.stato); return;
+    } else if (CLOUD.on) { UI.drive.busy = false; return controllaDrive(true);
     } else { simulato = true; files = DEMO_NUOVE.filter(f => !noti.has(f.id) && !giaInCoda.has(f.id)); }
     for (const f of files.slice(0, 6)) {
       UI.drive.stato = `Scarico e guardo ${f.nome}…`; render();
@@ -2378,6 +2377,41 @@ document.addEventListener("change", async e => {
   if (e.target.id === "prOm") { UI.prova.ombra = e.target.checked; UI.prova.draw?.(); }
   if (e.target.id === "prF" && e.target.files[0]) { UI.prova.sfondo = (await shrink(e.target.files[0], 1400, .8)).url; UI.prova.studio = null; UI.prova.pos = null; disegnaProvaUI(); }
 });
+
+
+/* Drive sul gestionale online: /api/drive chiede allo script Google l'elenco della cartella.
+   All'apertura (e quando torni sull'app) controlla da solo: le foto nuove finiscono in «Da Drive · da controllare»
+   e compare l'avviso «Ci sono nuove opere da catalogare». */
+async function controllaDrive(aMano) {
+  if (!CLOUD.on || UI.driveCheck) return; UI.driveCheck = true; UI.drive = UI.drive || {};
+  try {
+    const r = await fetch("/api/drive", { cache: "no-store" }), j = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(j.errore || "Drive non raggiungibile");
+    if (!j.collegato) { UI.drive.stato = ""; if (aMano) collegaDrive(); return; }
+    const noti = new Set([...(S.driveNoti || []), ...S.nuove.map(n => n.id)]), nuove = (j.files || []).filter(f => !noti.has(f.id));
+    if (!nuove.length) { UI.drive.stato = `Nessuna foto nuova su Drive · controllato alle ${romeNow().hm}`; if (aMano) { toast(UI.drive.stato); render(); } return; }
+    UI.drive.busy = true; let n = 0;
+    for (const f of nuove.slice(0, 40)) {
+      UI.drive.stato = `Prendo le foto nuove da Drive… ${n + 1} di ${Math.min(nuove.length, 40)}`; if (route().v === "catalogo") render();
+      let img = null; try { const x = await (await fetch("/api/drive?id=" + encodeURIComponent(f.id), { cache: "no-store" })).json(); img = x.url || null; } catch (e) {}
+      S.nuove.push({ id: f.id, nome: f.nome, img, cat: { tipo: "Da catalogare", fonte: "da Drive" }, arrivata: nowTs() }); n++; save();
+    }
+    UI.drive.stato = `${n} ${n === 1 ? "foto nuova" : "foto nuove"} da Drive · ${romeNow().hm}`; render(); beep();
+    toast(`Ci sono ${n === 1 ? "una nuova opera" : n + " nuove opere"} da catalogare`, "Vedi", () => location.hash = "catalogo");
+  } catch (e) { UI.drive.stato = String(e.message || e); if (aMano) toast(UI.drive.stato); }
+  finally { UI.drive.busy = false; UI.driveCheck = false; UI.driveUltimo = Date.now(); if (route().v === "catalogo") render(); }
+}
+function collegaDrive() {
+  dlg("Collega Google Drive", `<p class="sub" style="font-size:15px;color:var(--ink)">Incolla l'indirizzo dell'app web dello script «Cartacadabra Drive per il gestionale» (finisce con <b>/exec</b>).</p><div class="form"><label>Indirizzo<input id="drU" placeholder="https://script.google.com/macros/s/…/exec"></label></div><div id="drE"></div>`,
+    `<button class="btn ghost" value="x">Annulla</button><button class="btn" type="button" data-act="drSalva">Collega</button>`);
+}
+document.addEventListener("click", async e => {
+  const t = e.target.closest('[data-act="drSalva"]'); if (!t) return; t.disabled = true; t.textContent = "Provo…";
+  const r = await fetch("/api/drive", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ url: $("#drU").value }) }), j = await r.json().catch(() => ({}));
+  if (!r.ok) { t.disabled = false; t.textContent = "Riprova"; $("#drE").innerHTML = `<div class="alert"><span>!</span><span>${esc(j.errore || "Non riesco a collegarlo")}</span></div>`; return; }
+  $("#dlg").close(); toast(`Drive collegato: ${j.foto} foto nella cartella`); controllaDrive(true);
+});
+document.addEventListener("visibilitychange", () => { if (!document.hidden && Date.now() - (UI.driveUltimo || 0) > 120000) controllaDrive(false); });
 
 /* ================= RENDER E AZIONI ================= */
 function render() {
