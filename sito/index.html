@@ -1686,6 +1686,8 @@ async function aggiornaDrive() {
     if (CAP.mcp) {
       const p = await chiama("Google Drive", "search_files", { query: `parentId = '${DRIVE.cartella}' and mimeType contains 'image/' and trashed = false`, pageSize: 100, excludeContentSnippets: true });
       files = (deep(p, "files") || []).filter(f => f && f.id && !noti.has(f.id) && !giaInCoda.has(f.id)).map(f => ({ id: f.id, nome: f.title || f.name || "foto", mime: f.mimeType, size: +f.fileSize || 0 }));
+    } else if (CLOUD.on) { // sul gestionale online il Drive non è ancora collegato: niente foto finte
+      UI.drive.busy = false; UI.drive.stato = "Il collegamento con Google Drive non è ancora attivo qui. Per ora aggiungi le foto con «+ Nuova opera» (scatta o scegli dalla galleria)."; render(); toast(UI.drive.stato); return;
     } else { simulato = true; files = DEMO_NUOVE.filter(f => !noti.has(f.id) && !giaInCoda.has(f.id)); }
     for (const f of files.slice(0, 6)) {
       UI.drive.stato = `Scarico e guardo ${f.nome}…`; render();
