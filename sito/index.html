@@ -2394,7 +2394,7 @@ async function controllaDrive(aMano) {
     for (const f of nuove.slice(0, 40)) {
       UI.drive.stato = `Prendo le foto nuove da Drive… ${n + 1} di ${Math.min(nuove.length, 40)}`; if (route().v === "catalogo") render();
       let img = null; try { const x = await (await fetch("/api/drive?id=" + encodeURIComponent(f.id), { cache: "no-store" })).json(); img = x.url || null; } catch (e) {}
-      S.nuove.push({ id: f.id, nome: f.nome, img, cat: { tipo: "Da catalogare", fonte: "da Drive" }, arrivata: nowTs() }); n++; save();
+      S.nuove.push({ id: f.id, nome: (f.cartella ? f.cartella + " / " : "") + f.nome, img, cat: { tipo: "Da catalogare", fonte: "da Drive" }, arrivata: nowTs() }); n++; save();
     }
     UI.drive.stato = `${n} ${n === 1 ? "foto nuova" : "foto nuove"} da Drive · ${romeNow().hm}`; render(); beep();
     toast(`Ci sono ${n === 1 ? "una nuova opera" : n + " nuove opere"} da catalogare`, "Vedi", () => location.hash = "catalogo");
