@@ -2387,7 +2387,7 @@ async function controllaDrive(aMano) {
   try {
     const r = await fetch("/api/drive", { cache: "no-store" }), j = await r.json().catch(() => ({}));
     if (!r.ok) throw new Error(j.errore || "Drive non raggiungibile");
-    if (!j.collegato) { UI.drive.stato = ""; if (aMano) collegaDrive(); return; }
+    if (!j.collegato) { UI.drive.stato = "Il collegamento con Google Drive è in attivazione: per ora aggiungi le foto con «+ Nuova opera»."; if (aMano) { toast(UI.drive.stato); render(); } return; }
     const noti = new Set([...(S.driveNoti || []), ...S.nuove.map(n => n.id)]), nuove = (j.files || []).filter(f => !noti.has(f.id));
     if (!nuove.length) { UI.drive.stato = `Nessuna foto nuova su Drive · controllato alle ${romeNow().hm}`; if (aMano) { toast(UI.drive.stato); render(); } return; }
     UI.drive.busy = true; let n = 0;
